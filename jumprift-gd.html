@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JumpRift: 3D Platformer - Case study by Karuna Ketan. Mobile and PC 3D platformer designed in Unreal Engine 5 and shipped live on the Google Play Store.">
+    <title>JumpRift: 3D Platformer | Game Design | Karuna Ketan</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D45B3E'/%3E%3Cpath d='M21 24h22a9 9 0 0 1 8.8 10.9l-2.1 9.5a5.5 5.5 0 0 1-9.4 2.6L36 42.5h-8l-4.3 4.5a5.5 5.5 0 0 1-9.4-2.6l-2.1-9.5A9 9 0 0 1 21 24z' fill='%23FAF9F5'/%3E%3Crect x='20' y='30' width='2.5' height='7' rx='1' fill='%23D45B3E'/%3E%3Crect x='17.75' y='32.25' width='7' height='2.5' rx='1' fill='%23D45B3E'/%3E%3Ccircle cx='42' cy='31.5' r='1.7' fill='%23D45B3E'/%3E%3Ccircle cx='45.5' cy='35' r='1.7' fill='%23D45B3E'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* --- HERO SLIDER CONTROLLERS (ARROWS & DOTS) --- */
+        .slider-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 6;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(15, 16, 20, 0.65);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+            padding: 0;
+        }
+
+        .slider-arrow:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .slider-arrow.prev-slide {
+            left: 1.25rem;
+        }
+
+        .slider-arrow.next-slide {
+            right: 1.25rem;
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.65rem;
+            border-radius: 999px;
+            background: rgba(15, 16, 20, 0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .slider-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: none;
+            padding: 0;
+            background: rgba(255, 255, 255, 0.42);
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .slider-dot:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .slider-dot.active-dot {
+            background: #FFFFFF;
+            transform: scale(1.22);
+        }
+
+        @media (max-width: 600px) {
+            .slider-arrow {
+                width: 34px;
+                height: 34px;
+            }
+            .slider-arrow.prev-slide {
+                left: 0.75rem;
+            }
+            .slider-arrow.next-slide {
+                right: 0.75rem;
+            }
+            .slider-dots {
+                bottom: 0.65rem;
+            }
+        }
+
+        .infographic-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 1.4rem 1.5rem;
+            margin: 1.5rem 0 2rem 0;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+        }
+
+        .infographic-label {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 0.9rem;
+            display: block;
+        }
+
+        .infographic-card svg {
+            width: 100%;
+            min-width: 620px;
+            height: auto;
+            display: block;
+        }
+
+        .doc-pill {
+            font-family: var(--font-display);
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 0.62rem 1.2rem;
+            border: 1px solid var(--border-light);
+            background: var(--bg-surface);
+            border-radius: 50px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .doc-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .project-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding-top: 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .project-pagination {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .project-pagination a {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    
+        .role-switch-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.65rem 1rem;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1.35rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+        .role-switch-strip a {
+            font-family: var(--font-display);
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+        }
+        .role-switch-strip a:hover {
+            color: var(--accent);
+        }
+        .role-switch-strip .switch-alt {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            padding: 0.34rem 0.85rem;
+            border-radius: 999px;
+        }
+        .role-switch-strip .switch-alt:hover {
+            background: var(--accent);
+            color: #FFFFFF;
+        }
+    
+        /* --- MOBILE / TABLET STICKY SECTION JUMP BAR --- */
+        .mobile-section-bar {
+            display: none;
+        }
+        @media (max-width: 1024px) {
+            .mobile-section-bar {
+                display: flex;
+                align-items: center;
+                gap: 0.45rem;
+                position: sticky;
+                top: 62px;
+                z-index: 900;
+                background: var(--bg-surface);
+                border: 1px solid var(--border-light);
+                border-radius: 10px;
+                padding: 0.55rem 0.75rem;
+                margin-bottom: 1.25rem;
+                box-shadow: var(--shadow-sm);
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .mobile-section-bar::-webkit-scrollbar {
+                display: none;
+            }
+            .mobile-section-bar .msb-label {
+                font-family: var(--font-display);
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.9px;
+                color: var(--text-muted);
+                flex-shrink: 0;
+                margin-right: 0.15rem;
+            }
+            .mobile-section-bar a {
+                font-family: var(--font-display);
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: var(--text-main);
+                background: var(--bg-page);
+                border: 1px solid var(--border-light);
+                border-radius: 999px;
+                padding: 0.32rem 0.72rem;
+                flex-shrink: 0;
+                white-space: nowrap;
+                transition: border-color 0.18s ease, color 0.18s ease;
+            }
+            .mobile-section-bar a:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+            .mobile-section-bar a.msb-accent {
+                background: var(--accent-soft);
+                border-color: var(--accent-border);
+                color: var(--accent);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .right-sidebar {
+                display: none !important;
+            }
+            body:has(.right-sidebar) .back-to-top-btn {
+                display: flex !important;
+            }
+        }
+
+        .video-embed iframe,
+        .bpue-embed iframe {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }
+    </style>
+</head>
+<body id="top">
+
+    <header class="minimal-header">
+        <div class="header-content">
+            <a href="index.html" class="logo">KARUNA KETAN.</a>
+            <div class="nav-right">
+                <nav>
+                                        <ul class="nav-links" id="nav-links">
+                        <li><a href="game-design.html" class="active-nav">Game Design</a></li>
+                        <li><a href="technical-design.html">Technical Design</a></li>
+                        <li><a href="documents.html">Documents</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="resume.html" class="header-resume-btn">RESUME</a></li>
+                    </ul>
+                </nav>
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Mode" title="Switch Theme">🌙</button>
+                <button class="menu-toggle" id="mobile-menu-btn" aria-label="Toggle navigation">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- FULL-WIDTH HERO SLIDER WITH ARROWS & PAGINATION DOTS -->
+    <div class="case-hero">
+        <div class="hero-banner">
+            <div class="hero-slider" id="jumprift-hero-slider" data-interval="3800">
+                <div class="hero-slide active-slide"><img src="assets/JumpRift/Thumbnail_HORIZONTAL.png" alt="JumpRift: 3D Platformer Day and Night Modes"></div>
+                <div class="hero-slide"><img src="assets/JumpRift/GIF_Vids/hero_gameplay.gif" alt="JumpRift Core Movement Gameplay"></div>
+                <div class="hero-slide"><img src="assets/JumpRift/GIF_Vids/checkpoints.gif" alt="JumpRift Instant Checkpoint Progression"></div>
+                <div class="hero-slide"><img src="assets/JumpRift/GIF_Vids/thorns_fail.gif" alt="JumpRift Obstacle Hazard Timing"></div>
+
+                <button type="button" class="slider-arrow prev-slide" aria-label="Previous slide">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <button type="button" class="slider-arrow next-slide" aria-label="Next slide">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+
+                <div class="slider-dots" role="tablist" aria-label="Hero media slides">
+                    <button type="button" class="slider-dot active-dot" data-slide="0" aria-label="Slide 1"></button>
+                    <button type="button" class="slider-dot" data-slide="1" aria-label="Slide 2"></button>
+                    <button type="button" class="slider-dot" data-slide="2" aria-label="Slide 3"></button>
+                    <button type="button" class="slider-dot" data-slide="3" aria-label="Slide 4"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="case-layout">
+        <!-- MAIN CONTENT COLUMN -->
+        <main class="case-content">
+                        <div class="role-switch-strip">
+                <a href="game-design.html">← All Game Design Projects</a>
+                <a href="jumprift-td.html" class="switch-alt">Switch to Technical Design View →</a>
+            </div>
+                        <nav class="mobile-section-bar" aria-label="Section shortcuts">
+                <span class="msb-label">Jump to:</span>
+                <a href="#overview">01. Overview &amp; Goal</a>
+                <a href="#night-mode">02. Night Mode &amp; Gameplay</a>
+                <a href="#day-mode">Day Mode Progression</a>
+                <a href="#game-feel">03. Game Feel &amp; Controls</a>
+                <a href="#level-breakdown">04. Course Pacing &amp; Sightlines</a>
+                <a href="#playtesting">05. Playtesting &amp; Iterations</a>
+                <a href="#raw-sketches">06. Raw Notebook Sketches</a>
+                <a href="resume.html" class="msb-accent">Resume ↗</a>
+            </nav>
+            <div class="case-header-block">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
+                    <span class="section-label" style="margin: 0;">Shipped Mobile &amp; PC Title // Game Design</span>
+                    <span class="live-badge"><span class="live-dot"></span>Live on Google Play Store</span>
+                </div>
+                <h1 class="case-title">JumpRift: 3D Platformer</h1>
+                <p class="case-subtitle">
+                    A momentum-based 3D platformer built solo in Unreal Engine 5. Tuned through 4 playtest passes for touch controls and obstacle pacing, and shipped live on the Google Play Store and itch.io.
+                </p>
+
+                <div class="meta-strip">
+                    <span><strong>Genre:</strong> 3D Platformer</span>
+                    <span><strong>Role:</strong> Solo Game &amp; Technical Designer</span>
+                    <span><strong>Engine:</strong> Unreal Engine 5 (Blueprints)</span>
+                    <span><strong>Platform:</strong> Android (Google Play) &amp; PC (itch.io)</span>
+                    <span><strong>Status:</strong> Live on Play Store (4 Playtest Passes)</span>
+                </div>
+
+                <div class="tag-pill-row">
+                    <span class="tech-pill">Unreal Engine 5</span>
+                    <span class="tech-pill">Blueprints</span>
+                    <span class="tech-pill">Level Pacing</span>
+                    <span class="tech-pill">Player Psychology</span>
+                    <span class="tech-pill">Mobile Touch Controls</span>
+                    <span class="tech-pill">Google Play Release</span>
+                </div>
+
+                <div class="doc-actions">
+                    <a href="https://play.google.com/store/apps/details?id=com.ketgames.jumprift" target="_blank" rel="noopener noreferrer" class="btn-solid">Download on Google Play ↗</a>
+                    <a href="https://karuna-ketan.itch.io/jumprift" target="_blank" rel="noopener noreferrer" class="btn-solid">Play on itch.io ↗</a>
+                    <a href="https://youtu.be/pLcsy0OYSdE" target="_blank" rel="noopener noreferrer" class="btn-outline">Watch Gameplay Walkthrough ↗</a>
+                    <a href="assets/JumpRift/JumpRift_GDD.pdf" target="_blank" rel="noopener noreferrer" class="doc-pill">GDD (PDF) ↗</a>
+                </div>
+
+                <!-- TERRACOTTA HIGHLIGHTS BOX -->
+                <div class="highlights-box">
+                    <h2 class="highlights-title">★ Key Game Design Highlights</h2>
+                    <ul class="highlights-list">
+                        <li>Tuned jump arcs, obstacle spacing, and difficulty pacing across <strong>4 playtest passes</strong> and a 12-tester Closed Alpha before shipping live on Google Play.</li>
+                        <li>Designed a dedicated <strong>Night Mode</strong> alongside Day Mode using glowing high-contrast hazards so landing zones stay readable on small phone screens.</li>
+                        <li>Replaced blind jumps with <strong>high-contrast checkpoint archways</strong> and instant retry loops, turning forward sightlines into a natural retention hook.</li>
+                        <li>Balanced mobile touch controls and camera framing so momentum platforming feels fair on both touchscreen and PC.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ==========================================================
+                 ZONE 1: GAME DESIGN
+                 ========================================================== -->
+            <div class="zone-divider">
+                <span class="zone-tag">Game Design // Game &amp; Level Design</span>
+                <h2 class="zone-heading">Game Design, Pacing &amp; Playtesting</h2>
+            </div>
+
+            <!-- 01. OVERVIEW & GOAL -->
+            <section id="overview" class="content-section">
+                <h2 class="block-title">01. Overview &amp; Storefront Goal</h2>
+                <p class="copy-text">
+                    While talking with studio recruiters, I kept hearing the same advice: <em>"Your prototypes look solid, but shipping a live game on the Google Play Store proves you can actually finish and release a product."</em>
+                </p>
+                <p class="copy-text">
+                    So I spent over a month of focused solo work turning <strong>JumpRift: 3D Platformer</strong> into a full public mobile release: reworking camera framing for phones, tuning touch controls, building <strong>Night Mode</strong>, fixing mobile frame drops, and handling the Google Play Console pipeline myself.
+                </p>
+
+                <div class="design-snapshot">
+                    <div class="snapshot-card">
+                        <span class="snapshot-tag">Design Goal</span>
+                        <div class="snapshot-val">Build a fast, fair mobile platformer where players read moving obstacles at a glance and recover from falls right away.</div>
+                    </div>
+                    <div class="snapshot-card">
+                        <span class="snapshot-tag">Player Psychology</span>
+                        <div class="snapshot-val">Remove death penalties and loading screens so every fall feels like quick muscle-memory practice.</div>
+                    </div>
+                    <div class="snapshot-card">
+                        <span class="snapshot-tag">Storefront Release</span>
+                        <div class="snapshot-val">Packaged signed Android App Bundles (AAB), cleared Closed Alpha testing, and shipped live on Google Play.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 02. NIGHT MODE & GAMEPLAY -->
+            <section id="night-mode" class="content-section">
+                <h2 class="block-title">02. Night Mode &amp; Full Gameplay</h2>
+                <p class="copy-text">
+                    To give players a fresh challenge after clearing the bright floating islands of <strong>Day Mode</strong>, I built <strong>Night Mode</strong>. Instead of just dimming the sky, I tuned glowing rim lighting and hazard silhouettes so landing zones still pop on small phone screens.
+                </p>
+
+                <div class="video-embed">
+                    <iframe src="https://www.youtube.com/embed/pLcsy0OYSdE" title="JumpRift Night Mode Full Gameplay" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Gameplay_Images/03_JumpRift_Night_Explore_The_Night.png" alt="JumpRift Night Mode Explore The Night">
+                        <div class="media-caption">Night Mode: Glowing platform edges keep landing zones readable in dark environments.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Gameplay_Images/04_JumpRift_Night_Dodge_The_Danger.png" alt="JumpRift Night Mode Dodge The Danger">
+                        <div class="media-caption">Night Mode: High-contrast hazard silhouettes warn players right away on mobile screens.</div>
+                    </div>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Gameplay_Images/07_JumpRift_Night_Take_The_Leap.png" alt="JumpRift Night Mode Take The Leap">
+                        <div class="media-caption">Late-stage Night Mode rhythmic gauntlet testing jump timing and mid-air correction.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Gameplay_Images/08_JumpRift_Night_A_World_After_Dark.png" alt="JumpRift Night Mode A World After Dark">
+                        <div class="media-caption">Night Mode summit view giving players clear sightlines of the final climb.</div>
+                    </div>
+                </div>
+
+                <h3 id="day-mode" class="sub-block-title">Day Mode Progression</h3>
+                <p class="copy-text">
+                    Day Mode introduces each obstacle safely on wide starting islands before combining oscillating bridges, rotating sweepers, and tighter summit jumps.
+                </p>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Gameplay_Images/01_JumpRift_Day_Explore_Floating_Worlds.png" alt="Day Mode Explore Floating Worlds">
+                        <div class="media-caption">Day Mode Opening: Wide islands establish safe movement and camera control.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Gameplay_Images/02_JumpRift_Day_Master_The_Obstacles.png" alt="Day Mode Master The Obstacles">
+                        <div class="media-caption">Mid-course spacing teaches exact jump distance before introducing moving hazards.</div>
+                    </div>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Gameplay_Images/05_JumpRift_Day_Time_Your_Jump.png" alt="Day Mode Time Your Jump">
+                        <div class="media-caption">Synchronized moving platforms let players read rhythm instead of guessing.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Gameplay_Images/06_JumpRift_Day_Discover_Floating_Worlds.png" alt="Day Mode Discover Floating Worlds">
+                        <div class="media-caption">Vertical landmark framing pulls player attention upward toward the summit.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 03. GAME FEEL & MOBILE CONTROLS -->
+            <section id="game-feel" class="content-section">
+                <h2 class="block-title">03. Game Feel &amp; Mobile Controls</h2>
+                <ul class="clean-list">
+                    <li><strong>Forgiving Jump Windows:</strong> Added subtle coyote time and input buffering so tapping jump a split second early or right after leaving a ledge still registers.</li>
+                    <li><strong>Under-0.5s Respawns:</strong> Hitting a checkpoint saves progress right away, and falling drops you straight back in with zero UI popups.</li>
+                    <li><strong>Comfortable Thumb Layout:</strong> Placed the virtual stick and jump button inside natural thumb reach to prevent accidental camera drags mid-jump.</li>
+                    <li><strong>Steady Mobile Frame Pacing:</strong> Kept lighting lightweight so mid-range Android phones hold smooth FPS in both Day and Night modes.</li>
+                </ul>
+
+                <div class="grid-3">
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/GIF_Vids/hero_gameplay.gif" alt="JumpRift Core Movement Loop">
+                        <div class="media-caption">Core movement flow across moving platforms.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/GIF_Vids/checkpoints.gif" alt="JumpRift Instant Checkpoints">
+                        <div class="media-caption">Instant checkpoint activation and fast recovery.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/GIF_Vids/thorns_fail.gif" alt="JumpRift Hazard Feedback">
+                        <div class="media-caption">Clear hazard collision and knockback response.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 04. COURSE PACING & SIGHTLINES -->
+            <section id="level-breakdown" class="content-section">
+                <h2 class="block-title">04. Course Pacing &amp; Sightlines</h2>
+                <p class="copy-text">
+                    Instead of one exhausting gauntlet, the route alternates between <strong>short challenge pockets</strong> and safe resting islands so players get a quick breather before each difficulty spike.
+                </p>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Images/1.jpeg" alt="Sightline &amp; Pacing Layout">
+                        <div class="media-caption">Spatial layout showing clear sightlines from start to summit.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Images/2.jpeg" alt="Obstacle Rhythm &amp; Safe Zones">
+                        <div class="media-caption">Alternating tension zones and safe checkpoint islands.</div>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Images/3.jpeg" alt="Moving Platform Spacing">
+                        <div class="media-caption">Platform travel distance tuned to jump arc peak.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Images/4.jpeg" alt="Vertical Climb Section">
+                        <div class="media-caption">Vertical climb using landmark framing to prevent disorientation.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Images/5.jpeg" alt="Final Gauntlet">
+                        <div class="media-caption">Final obstacle combination testing mastered mechanics.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 05. PLAYTESTING & ITERATIONS -->
+            <section id="playtesting" class="content-section">
+                <h2 class="block-title">05. Playtesting &amp; Iterations</h2>
+                <p class="copy-text">
+                    In Version 1, I put a fast-spinning platform right on the opening island and kept checkpoints subtle. Watching friends playtest showed what felt fun in the editor felt unfair in real play:
+                </p>
+
+                <!-- PLAYTEST BEFORE/AFTER INFOGRAPHIC -->
+                <div class="infographic-card">
+                    <span class="infographic-label">Playtest Iteration Breakdown // V1 Friction vs. V2 Retention Fixes</span>
+                    <svg viewBox="0 0 820 190" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="jr-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Row 1 -->
+                        <rect x="15" y="16" width="340" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="185" y="34" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10" font-weight="700">V1 ISSUE 01</text>
+                        <text x="185" y="50" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="11.5" font-weight="600">Fast Spinner on Island 1 &rarr; Early Rage Quits</text>
+
+                        <line x1="355" y1="38" x2="435" y2="38" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#jr-arrow)"/>
+
+                        <rect x="442" y="16" width="363" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-width="1.6"/>
+                        <text x="623" y="34" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">V2 FIX 01</text>
+                        <text x="623" y="50" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="11.5" font-weight="600">Clean Opening Runway &amp; Tighter Island Gaps</text>
+
+                        <!-- Row 2 -->
+                        <rect x="15" y="74" width="340" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="185" y="92" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10" font-weight="700">V1 ISSUE 02</text>
+                        <text x="185" y="108" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="11.5" font-weight="600">Subtle Checkpoints &rarr; Falls Felt Punishing</text>
+
+                        <line x1="355" y1="96" x2="435" y2="96" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#jr-arrow)"/>
+
+                        <rect x="442" y="74" width="363" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-width="1.6"/>
+                        <text x="623" y="92" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">V2 FIX 02</text>
+                        <text x="623" y="108" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="11.5" font-weight="600">Blue-Gold Sightline Archways &rarr; "One More Try" Hook</text>
+
+                        <!-- Row 3 -->
+                        <rect x="15" y="132" width="340" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="185" y="150" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10" font-weight="700">V1 ISSUE 03</text>
+                        <text x="185" y="166" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="11.5" font-weight="600">Chained Spinners Front-Loaded Too Early</text>
+
+                        <line x1="355" y1="154" x2="435" y2="154" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#jr-arrow)"/>
+
+                        <rect x="442" y="132" width="363" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-width="1.6"/>
+                        <text x="623" y="150" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">V2 FIX 03</text>
+                        <text x="623" y="166" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="11.5" font-weight="600">Moved Triple-Spinner Gauntlets to Late Climb</text>
+                    </svg>
+                </div>
+
+                <div class="grid-3">
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Images/Playtesting/1.jpeg" alt="Version 1 Early Rotating Platform Issue">
+                        <div class="media-caption">Version 1 (Before): Fast spinner on Island 1 forced a punishing jump right at the start.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Images/Playtesting/2.jpeg" alt="Version 2 Simplified Early Island">
+                        <div class="media-caption">Version 2 (After): Removed the early spinner for a clean runway into moving platforms.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Images/Playtesting/3.jpeg" alt="High-Contrast Checkpoint Archway">
+                        <div class="media-caption">Checkpoint Visibility: Added a bright blue-and-gold archway so milestones read at a glance.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Images/Playtesting/4.jpeg" alt="Checkpoint Framed in Player Sightline">
+                        <div class="media-caption">Sightline Psychology: Framing the checkpoint ahead pulled players to push through gaps.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Images/Playtesting/5.jpeg" alt="Checkpoint Placed Beside House Landmark">
+                        <div class="media-caption">Landmark Anchoring: Placed the checkpoint gate beside the house island to reward bridge clears.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/JumpRift/Images/Playtesting/6.jpeg" alt="Late-Stage Triple Spinner Gauntlet">
+                        <div class="media-caption">Pacing Curve: Saved chained multi-spinner platforms for later stages after rhythm mastery.</div>
+                    </div>
+                </div>
+
+                <h3 id="raw-sketches" class="sub-block-title">06. Raw Design Notebook Sketches</h3>
+                <p class="copy-text">
+                    Before building in Unreal Engine, I sketched platform trajectories, obstacle cycles, and checkpoint spacing on paper:
+                </p>
+
+                <div class="grid-3">
+                    <div class="media-frame"><img src="assets/JumpRift/RAW/1.jpeg" alt="Notebook Sketch 1"><div class="media-caption">Page 1: Core jump arc &amp; distance ratios.</div></div>
+                    <div class="media-frame"><img src="assets/JumpRift/RAW/2.jpeg" alt="Notebook Sketch 2"><div class="media-caption">Page 2: Moving platform cycle timing.</div></div>
+                    <div class="media-frame"><img src="assets/JumpRift/RAW/3.jpeg" alt="Notebook Sketch 3"><div class="media-caption">Page 3: Checkpoint spacing flow.</div></div>
+                    <div class="media-frame"><img src="assets/JumpRift/RAW/4.jpeg" alt="Notebook Sketch 4"><div class="media-caption">Page 4: Hazard placement &amp; safe pockets.</div></div>
+                    <div class="media-frame"><img src="assets/JumpRift/RAW/5.jpeg" alt="Notebook Sketch 5"><div class="media-caption">Page 5: Vertical climb pacing notes.</div></div>
+                    <div class="media-frame"><img src="assets/JumpRift/RAW/6.jpeg" alt="Notebook Sketch 6"><div class="media-caption">Page 6: Playtest adjustment checklist.</div></div>
+                </div>
+            </section>
+
+            <!-- ==========================================================
+                 ZONE 2: TECHNICAL DESIGN (UE5 BLUEPRINTS & GAMEPLAY TOOLS)
+                 ========================================================== -->
+            
+            <div class="project-pagination">
+                <a href="eof-gd.html" class="doc-pill">← Previous: Eclipse of Fear</a>
+                <a href="tlou.html" class="btn-solid">Next: The Last of Us: Part I →</a>
+            </div>
+        </main>
+
+        <!-- RIGHT-SIDE FLOATING TABLE OF CONTENTS -->
+        <aside class="right-sidebar" aria-label="Page Contents">
+            <h2 class="toc-heading" title="Scroll to top">Contents</h2>
+            <ul class="toc-list">
+                <li class="toc-item"><a href="#overview" class="toc-link">01. Overview &amp; Goal</a></li>
+                <li class="toc-item"><a href="#night-mode" class="toc-link">02. Night Mode &amp; Gameplay</a></li>
+                <li class="toc-item toc-sub"><a href="#day-mode" class="toc-link">Day Mode Progression</a></li>
+                <li class="toc-item"><a href="#game-feel" class="toc-link">03. Game Feel &amp; Controls</a></li>
+                <li class="toc-item"><a href="#level-breakdown" class="toc-link">04. Course Pacing &amp; Sightlines</a></li>
+                <li class="toc-item"><a href="#playtesting" class="toc-link">05. Playtesting &amp; Iterations</a></li>
+                <li class="toc-item toc-sub"><a href="#raw-sketches" class="toc-link">06. Raw Notebook Sketches</a></li>
+            </ul>
+            <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 0.45rem;">
+                <a href="jumprift-td.html" class="toc-link" style="color: var(--accent); font-weight: 700; border-left-color: var(--accent); background: var(--accent-soft);">Technical Design View →</a>
+                <a href="game-design.html" class="toc-link">← All Game Design</a>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="mailto:gamesbykarunaket@gmail.com">Email</a>
+            <a href="https://www.linkedin.com/in/karunaket/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://karuna-ketan.itch.io/" target="_blank" rel="noopener noreferrer">itch.io</a>
+        </div>
+        <p class="footer-copy">© 2026 Karuna Ketan.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        (function () {
+            const slider = document.getElementById('jumprift-hero-slider');
+            if (!slider) return;
+
+            const slides = Array.from(slider.querySelectorAll('.hero-slide'));
+            const dots = Array.from(slider.querySelectorAll('.slider-dot'));
+            const prevBtn = slider.querySelector('.prev-slide');
+            const nextBtn = slider.querySelector('.next-slide');
+
+            function syncDots(activeIdx) {
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active-dot', i === activeIdx);
+                });
+            }
+
+            function goToSlide(index) {
+                const target = (index + slides.length) % slides.length;
+                slides.forEach((slide, i) => {
+                    slide.classList.toggle('active-slide', i === target);
+                });
+                syncDots(target);
+            }
+
+            function getCurrentIndex() {
+                const idx = slides.findIndex(s => s.classList.contains('active-slide'));
+                return idx >= 0 ? idx : 0;
+            }
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    goToSlide(getCurrentIndex() - 1);
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    goToSlide(getCurrentIndex() + 1);
+                });
+            }
+
+            dots.forEach((dot, i) => {
+                dot.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    goToSlide(i);
+                });
+            });
+
+            // Keep dots synced even when script.js auto-advances slides
+            const observer = new MutationObserver(() => {
+                syncDots(getCurrentIndex());
+            });
+            slides.forEach(slide => {
+                observer.observe(slide, { attributes: true, attributeFilter: ['class'] });
+            });
+        })();
+    </script>
+</body>
+</html>

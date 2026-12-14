@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AOA: Space Scrap Smugglers - Commercial studio case study by Karuna Ketan at FatCatPlay.">
+    <title>AOA: Space Scrap Smugglers | Game Design | Karuna Ketan</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D45B3E'/%3E%3Cpath d='M21 24h22a9 9 0 0 1 8.8 10.9l-2.1 9.5a5.5 5.5 0 0 1-9.4 2.6L36 42.5h-8l-4.3 4.5a5.5 5.5 0 0 1-9.4-2.6l-2.1-9.5A9 9 0 0 1 21 24z' fill='%23FAF9F5'/%3E%3Crect x='20' y='30' width='2.5' height='7' rx='1' fill='%23D45B3E'/%3E%3Crect x='17.75' y='32.25' width='7' height='2.5' rx='1' fill='%23D45B3E'/%3E%3Ccircle cx='42' cy='31.5' r='1.7' fill='%23D45B3E'/%3E%3Ccircle cx='45.5' cy='35' r='1.7' fill='%23D45B3E'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* --- HERO SLIDER CONTROLLERS (ARROWS & DOTS) --- */
+        .slider-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 6;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(15, 16, 20, 0.65);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+            padding: 0;
+        }
+
+        .slider-arrow:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .slider-arrow.prev-slide {
+            left: 1.25rem;
+        }
+
+        .slider-arrow.next-slide {
+            right: 1.25rem;
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.65rem;
+            border-radius: 999px;
+            background: rgba(15, 16, 20, 0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .slider-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: none;
+            padding: 0;
+            background: rgba(255, 255, 255, 0.42);
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .slider-dot:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .slider-dot.active-dot {
+            background: #FFFFFF;
+            transform: scale(1.22);
+        }
+
+        @media (max-width: 600px) {
+            .slider-arrow {
+                width: 34px;
+                height: 34px;
+            }
+            .slider-arrow.prev-slide {
+                left: 0.75rem;
+            }
+            .slider-arrow.next-slide {
+                right: 0.75rem;
+            }
+            .slider-dots {
+                bottom: 0.65rem;
+            }
+        }
+
+        .infographic-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 1.4rem 1.5rem;
+            margin: 1.5rem 0 2rem 0;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+        }
+
+        .infographic-label {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 0.9rem;
+            display: block;
+        }
+
+        .infographic-card svg {
+            width: 100%;
+            min-width: 620px;
+            height: auto;
+            display: block;
+        }
+
+        .doc-pill {
+            font-family: var(--font-display);
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 0.62rem 1.2rem;
+            border: 1px solid var(--border-light);
+            background: var(--bg-surface);
+            border-radius: 50px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .doc-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .project-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding-top: 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .project-pagination {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .project-pagination a {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    
+        .role-switch-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.65rem 1rem;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1.35rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+        .role-switch-strip a {
+            font-family: var(--font-display);
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+        }
+        .role-switch-strip a:hover {
+            color: var(--accent);
+        }
+        .role-switch-strip .switch-alt {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            padding: 0.34rem 0.85rem;
+            border-radius: 999px;
+        }
+        .role-switch-strip .switch-alt:hover {
+            background: var(--accent);
+            color: #FFFFFF;
+        }
+    
+        /* --- MOBILE / TABLET STICKY SECTION JUMP BAR --- */
+        .mobile-section-bar {
+            display: none;
+        }
+        @media (max-width: 1024px) {
+            .mobile-section-bar {
+                display: flex;
+                align-items: center;
+                gap: 0.45rem;
+                position: sticky;
+                top: 62px;
+                z-index: 900;
+                background: var(--bg-surface);
+                border: 1px solid var(--border-light);
+                border-radius: 10px;
+                padding: 0.55rem 0.75rem;
+                margin-bottom: 1.25rem;
+                box-shadow: var(--shadow-sm);
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .mobile-section-bar::-webkit-scrollbar {
+                display: none;
+            }
+            .mobile-section-bar .msb-label {
+                font-family: var(--font-display);
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.9px;
+                color: var(--text-muted);
+                flex-shrink: 0;
+                margin-right: 0.15rem;
+            }
+            .mobile-section-bar a {
+                font-family: var(--font-display);
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: var(--text-main);
+                background: var(--bg-page);
+                border: 1px solid var(--border-light);
+                border-radius: 999px;
+                padding: 0.32rem 0.72rem;
+                flex-shrink: 0;
+                white-space: nowrap;
+                transition: border-color 0.18s ease, color 0.18s ease;
+            }
+            .mobile-section-bar a:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+            .mobile-section-bar a.msb-accent {
+                background: var(--accent-soft);
+                border-color: var(--accent-border);
+                color: var(--accent);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .right-sidebar {
+                display: none !important;
+            }
+            body:has(.right-sidebar) .back-to-top-btn {
+                display: flex !important;
+            }
+        }
+
+        .video-embed iframe,
+        .bpue-embed iframe {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }
+    </style>
+</head>
+<body id="top">
+
+    <header class="minimal-header">
+        <div class="header-content">
+            <a href="index.html" class="logo">KARUNA KETAN.</a>
+            <div class="nav-right">
+                <nav>
+                                        <ul class="nav-links" id="nav-links">
+                        <li><a href="game-design.html" class="active-nav">Game Design</a></li>
+                        <li><a href="technical-design.html">Technical Design</a></li>
+                        <li><a href="documents.html">Documents</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="resume.html" class="header-resume-btn">RESUME</a></li>
+                    </ul>
+                </nav>
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Mode" title="Switch Theme">🌙</button>
+                <button class="menu-toggle" id="mobile-menu-btn" aria-label="Toggle navigation">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- FULL-WIDTH HERO SLIDER WITH ARROWS & PAGINATION DOTS -->
+    <div class="case-hero">
+        <div class="hero-banner">
+            <div class="hero-slider" id="tms-hero-slider" data-interval="3800">
+                <div class="hero-slide active-slide"><img src="assets/fcp/GIF_Vids/hero_gameplay.gif" alt="AOA: Space Scrap Smugglers Gameplay"></div>
+                <div class="hero-slide"><img src="assets/fcp/Images/8 (AI).png" alt="AOA: Space Scrap Smugglers Concept Art"></div>
+                <div class="hero-slide"><img src="assets/fcp/Images/HnS.jpg" alt="Hub and Spoke Station Topology"></div>
+                <div class="hero-slide"><img src="assets/fcp/Images/TD - 1.png" alt="Top-Down Station Layout 1"></div>
+                <div class="hero-slide"><img src="assets/fcp/Images/TD - 2.png" alt="Top-Down Station Layout 2"></div>
+
+                <button type="button" class="slider-arrow prev-slide" aria-label="Previous slide">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <button type="button" class="slider-arrow next-slide" aria-label="Next slide">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+
+                <div class="slider-dots" role="tablist" aria-label="Hero media slides">
+                    <button type="button" class="slider-dot active-dot" data-slide="0" aria-label="Slide 1"></button>
+                    <button type="button" class="slider-dot" data-slide="1" aria-label="Slide 2"></button>
+                    <button type="button" class="slider-dot" data-slide="2" aria-label="Slide 3"></button>
+                    <button type="button" class="slider-dot" data-slide="3" aria-label="Slide 4"></button>
+                    <button type="button" class="slider-dot" data-slide="4" aria-label="Slide 5"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="case-layout">
+        <!-- MAIN CONTENT COLUMN -->
+        <main class="case-content">
+                        <div class="role-switch-strip">
+                <a href="game-design.html">← All Game Design Projects</a>
+            </div>
+                        <nav class="mobile-section-bar" aria-label="Section shortcuts">
+                <span class="msb-label">Jump to:</span>
+                <a href="#gameplay-video">01. Overview &amp; Tone</a>
+                <a href="#coop-systems">02. Cooperative Systems</a>
+                <a href="#station-flow">03. Station Flow &amp; Onboarding</a>
+                <a href="#studio-docs">04. Studio GDDs</a>
+                <a href="resume.html" class="msb-accent">Resume ↗</a>
+            </nav>
+            <div class="case-header-block">
+                <span class="section-label">Commercial Studio Project // FatCatPlay</span>
+                <h1 class="case-title">AOA: Space Scrap Smugglers</h1>
+                <p class="case-subtitle">
+                    A physics-driven co-op space mining and smuggling game built with a 12+ person studio team at FatCatPlay. I designed cooperative physics rules, Smelter extraction pacing, textless onboarding, and visual GDDs for engineering.
+                </p>
+
+                <div class="meta-strip">
+                    <span><strong>Genre:</strong> Co-Op Physics / Space Extraction</span>
+                    <span><strong>Role:</strong> Contract Game Designer</span>
+                    <span><strong>Team:</strong> 12+ (FatCatPlay)</span>
+                    <span><strong>Duration:</strong> 3 Months</span>
+                    <span><strong>Engine:</strong> Unreal Engine 5</span>
+                </div>
+
+                <div class="tag-pill-row">
+                    <span class="tech-pill">Unreal Engine 5</span>
+                    <span class="tech-pill">Cooperative Systems</span>
+                    <span class="tech-pill">Player Psychology</span>
+                    <span class="tech-pill">Physics &amp; Visual Cues</span>
+                    <span class="tech-pill">Technical GDDs</span>
+                </div>
+
+                <div class="doc-actions">
+                    <a href="https://youtu.be/JzA3o1U0otg" target="_blank" rel="noopener noreferrer" class="btn-solid">Watch Gameplay Showcase ↗</a>
+                </div>
+
+                <!-- TERRACOTTA HIGHLIGHTS BOX -->
+                <div class="highlights-box">
+                    <h2 class="highlights-title">★ Key Design &amp; Technical Highlights</h2>
+                    <ul class="highlights-list">
+                        <li>Designed the <strong>Gravity Beam Mass Dependency</strong> rule so heavy salvage physically requires two players to coordinate instead of solo-carrying.</li>
+                        <li>Wrote modular visual GDDs used daily by programmers, artists, and QA across a 12+ person studio team.</li>
+                        <li>Built a textless onboarding flow inside a Hub-and-Spoke station using in-world crosshair and color cues instead of tutorial popups.</li>
+                        <li>Specified ship inertia physics, crate-carrying weight rules, and the <strong>Smelter Urgency Loop</strong> to keep extraction runs tense.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 01. OVERVIEW & GAMEPLAY SHOWCASE -->
+            <section id="gameplay-video" class="content-section">
+                <h2 class="block-title">01. Overview &amp; Whimsical Tone</h2>
+                <p class="copy-text">
+                    <strong>AOA: Space Scrap Smugglers</strong> mixes chaotic zero-G physics with playful, cartoon-style charm. Early in pre-production, we used concept explorations to lock in a lighthearted mood where mischievous alien crates and expressive planets contrast with tense co-op smuggling runs.
+                </p>
+
+                <div class="video-embed">
+                    <iframe src="https://www.youtube.com/embed/JzA3o1U0otg" title="AOA: Space Scrap Smugglers Gameplay" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+
+                <div class="media-frame">
+                    <img src="assets/fcp/Images/8 (AI).png" alt="Early AI Concept Art Visualizing the Whimsical Vibe">
+                    <div class="media-caption"><strong>Early Concept Exploration:</strong> Mood piece used during pre-production to align the team on the game's playful, whimsical vibe.</div>
+                </div>
+            </section>
+
+            <!-- 02. COOPERATIVE SYSTEMS -->
+            <section id="coop-systems" class="content-section">
+                <h2 class="block-title">02. Cooperative Systems &amp; Gravity Beam Rules</h2>
+                <p class="copy-text">
+                    During early studio playtests, experienced players rushed ahead and extracted high-value scrap solo while teammates trailed behind. Instead of adding invisible walls, I tuned the physics rules around <strong>forced mechanical interdependence</strong>:
+                </p>
+
+                <!-- CO-OP TETHER & SALVAGE TIER INFOGRAPHIC -->
+                <div class="infographic-card">
+                    <span class="infographic-label">System Infographic // Salvage Mass Tiers &amp; Two-Player Tether Rules</span>
+                    <svg viewBox="0 0 820 185" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Tier 1 -->
+                        <rect x="15" y="18" width="245" height="72" rx="9" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="137" y="40" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">TIER 01 // LIGHT SCRAP</text>
+                        <text x="137" y="58" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">1-Player Solo Haul</text>
+                        <text x="137" y="75" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10.5">Fast, low-risk scavenging runs</text>
+
+                        <!-- Tier 2 -->
+                        <rect x="287" y="18" width="245" height="72" rx="9" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-width="1.8"/>
+                        <text x="409" y="40" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">TIER 02 // HEAVY CORE</text>
+                        <text x="409" y="58" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">2 Linked Gravity Beams</text>
+                        <text x="409" y="75" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10.5">Shared momentum through airlocks</text>
+
+                        <!-- Tier 3 -->
+                        <rect x="559" y="18" width="245" height="72" rx="9" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="681" y="40" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">TIER 03 // VOLATILE CARGO</text>
+                        <text x="681" y="58" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">2-Player Lift + Timer</text>
+                        <text x="681" y="75" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10.5">Wall collisions trigger hull damage</text>
+
+                        <!-- Tether Rule Bar -->
+                        <rect x="15" y="112" width="789" height="54" rx="9" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="409" y="135" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="11.5" font-weight="700">Diegetic Tether Feedback: Cyan Beam (Synced) &rarr; Pulsing Amber (High Strain) &rarr; 0.6s Line-of-Sight Break Drops Core</text>
+                        <text x="409" y="153" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10.5">Communicates tether tension visually without cluttering the screen with HUD bars</text>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- 03. STATION FLOW & TEXTLESS ONBOARDING -->
+            <section id="station-flow" class="content-section">
+                <h2 class="block-title">03. Station Flow &amp; Textless Onboarding</h2>
+                <p class="copy-text">
+                    We built the playable station as a <strong>Hub-and-Spoke layout</strong> anchored around the central smuggling ship. Teams venture down outward wings for higher-risk loot and always funnel back toward the central extraction bay, keeping everyone oriented without minimaps.
+                </p>
+
+                <div class="media-frame">
+                    <img src="assets/fcp/Images/HnS.jpg" alt="Hub and Spoke Station Topology">
+                    <div class="media-caption">Hub-and-Spoke station topology keeping the extraction ship as a constant central anchor.</div>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/fcp/Images/TD - 1.png" alt="Top-Down Station Layout 1">
+                        <div class="media-caption">Top-down flow breakdown: sightlines, cover blocks, and choke points.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/fcp/Images/TD - 2.png" alt="Top-Down Station Layout 2">
+                        <div class="media-caption">Risk-reward routing separating quick Tier-1 scrap from deep Tier-2 vaults.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 04. STUDIO PRODUCTION GDDs -->
+            <section id="studio-docs" class="content-section">
+                <h2 class="block-title">04. Studio Production Documentation</h2>
+                <p class="copy-text">
+                    Working inside a 12+ person studio team meant documentation had to be visual and unambiguous so engineers and artists could build straight from the sheets:
+                </p>
+
+                <div class="grid-3">
+                    <div class="media-frame">
+                        <img src="assets/fcp/Images/1.png" alt="AOA GDD Page 1">
+                        <div class="media-caption">Core loop &amp; game pillars overview.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/fcp/Images/2.png" alt="AOA GDD Page 2">
+                        <div class="media-caption">Player tool interactions &amp; physics rules.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/fcp/Images/3.png" alt="AOA GDD Page 3">
+                        <div class="media-caption">Salvage tier weight &amp; payout structure.</div>
+                    </div>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/fcp/Images/4.png" alt="AOA GDD Page 4">
+                        <div class="media-caption">Onboarding &amp; Hub-to-Ship player guidance flow.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/fcp/Images/5.png" alt="AOA GDD Page 5">
+                        <div class="media-caption">Basic movement, ship physics &amp; inertia cues.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/fcp/Images/6.png" alt="AOA GDD Page 6">
+                        <div class="media-caption">In-world interaction cues &amp; crosshair feedback.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/fcp/Images/7.png" alt="AOA GDD Page 7">
+                        <div class="media-caption">Crate carrying &amp; Smelter urgency timer mechanics.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 05. TECHNICAL DESIGN: PHYSICS RULES, SMELTER LOOP & DIEGETIC UI -->
+            
+            <div class="project-pagination">
+                <a href="game-design.html" class="doc-pill">← All Game Design Projects</a>
+                <a href="scttv-gd.html" class="btn-solid">Next: Shattered Charms →</a>
+            </div>
+        </main>
+
+        <!-- RIGHT-SIDE FLOATING TABLE OF CONTENTS -->
+        <aside class="right-sidebar" aria-label="Page Contents">
+            <h2 class="toc-heading" title="Scroll to top">Contents</h2>
+            <ul class="toc-list">
+                <li class="toc-item"><a href="#gameplay-video" class="toc-link">01. Overview &amp; Tone</a></li>
+                <li class="toc-item"><a href="#coop-systems" class="toc-link">02. Cooperative Systems</a></li>
+                <li class="toc-item"><a href="#station-flow" class="toc-link">03. Station Flow &amp; Onboarding</a></li>
+                <li class="toc-item"><a href="#studio-docs" class="toc-link">04. Studio GDDs</a></li>
+            </ul>
+            <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 0.45rem;">
+                <a href="game-design.html" class="toc-link">← All Game Design</a>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="mailto:gamesbykarunaket@gmail.com">Email</a>
+            <a href="https://www.linkedin.com/in/karunaket/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://karuna-ketan.itch.io/" target="_blank" rel="noopener noreferrer">itch.io</a>
+        </div>
+        <p class="footer-copy">© 2026 Karuna Ketan.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        (function () {
+            const slider = document.getElementById('tms-hero-slider');
+            if (!slider) return;
+
+            const slides = Array.from(slider.querySelectorAll('.hero-slide'));
+            const dots = Array.from(slider.querySelectorAll('.slider-dot'));
+            const prevBtn = slider.querySelector('.prev-slide');
+            const nextBtn = slider.querySelector('.next-slide');
+
+            function syncDots(activeIdx) {
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active-dot', i === activeIdx);
+                });
+            }
+
+            function goToSlide(index) {
+                const target = (index + slides.length) % slides.length;
+                slides.forEach((slide, i) => {
+                    slide.classList.toggle('active-slide', i === target);
+                });
+                syncDots(target);
+            }
+
+            function getCurrentIndex() {
+                const idx = slides.findIndex(s => s.classList.contains('active-slide'));
+                return idx >= 0 ? idx : 0;
+            }
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    goToSlide(getCurrentIndex() - 1);
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    goToSlide(getCurrentIndex() + 1);
+                });
+            }
+
+            dots.forEach((dot, i) => {
+                dot.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    goToSlide(i);
+                });
+            });
+
+            // Keep dots synced even when script.js auto-advances slides
+            const observer = new MutationObserver(() => {
+                syncDots(getCurrentIndex());
+            });
+            slides.forEach(slide => {
+                observer.observe(slide, { attributes: true, attributeFilter: ['class'] });
+            });
+        })();
+    </script>
+</body>
+</html>

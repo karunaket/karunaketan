@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Eclipse of Fear - Survival horror prototype case study by Karuna Ketan in Unreal Engine 5.">
+    <title>Eclipse of Fear | Game Design | Karuna Ketan</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D45B3E'/%3E%3Cpath d='M21 24h22a9 9 0 0 1 8.8 10.9l-2.1 9.5a5.5 5.5 0 0 1-9.4 2.6L36 42.5h-8l-4.3 4.5a5.5 5.5 0 0 1-9.4-2.6l-2.1-9.5A9 9 0 0 1 21 24z' fill='%23FAF9F5'/%3E%3Crect x='20' y='30' width='2.5' height='7' rx='1' fill='%23D45B3E'/%3E%3Crect x='17.75' y='32.25' width='7' height='2.5' rx='1' fill='%23D45B3E'/%3E%3Ccircle cx='42' cy='31.5' r='1.7' fill='%23D45B3E'/%3E%3Ccircle cx='45.5' cy='35' r='1.7' fill='%23D45B3E'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* --- HERO CAROUSEL (AUTO + MANUAL SLIDE) --- */
+        .hero-slider {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            background: #000;
+        }
+
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease-in-out;
+            z-index: 1;
+        }
+
+        .hero-slide.active-slide {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 2;
+        }
+
+        .hero-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            background: rgba(17, 17, 17, 0.58);
+            color: #fff;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, transform 0.2s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .slider-btn:hover {
+            background: var(--accent);
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .slider-btn.prev { left: 16px; }
+        .slider-btn.next { right: 16px; }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.52);
+            padding: 6px 12px;
+            border-radius: 50px;
+            backdrop-filter: blur(4px);
+            max-width: 90%;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.42);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .dot.active-dot {
+            background: #fff;
+            transform: scale(1.3);
+        }
+
+        /* --- ZONE DIVIDERS --- */
+        .zone-divider {
+            padding: 1.4rem 1.65rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--accent);
+            border-radius: 12px;
+            margin: 0 0 2.25rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .zone-divider.zone-two {
+            margin-top: 3.75rem;
+        }
+
+        .zone-tag {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .zone-heading {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        /* --- DOC PILLS & CARDS --- */
+        .doc-pill {
+            font-family: var(--font-display);
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 0.62rem 1.2rem;
+            border: 1px solid var(--border-light);
+            background: var(--bg-surface);
+            border-radius: 50px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+        }
+
+        .doc-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .pillar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.1rem;
+            margin: 1.35rem 0 1.75rem 0;
+        }
+
+        .pillar-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 1.25rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pillar-card h4 {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.4rem 0;
+        }
+
+        .pillar-card p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* --- ACT TIMELINE --- */
+        .act-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.1rem;
+            margin: 1.35rem 0 1.75rem 0;
+        }
+
+        .act-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-top: 3px solid var(--accent);
+            border-radius: 12px;
+            padding: 1.25rem 1.3rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .act-tag {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .act-card h4 {
+            font-family: var(--font-display);
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.4rem 0;
+        }
+
+        .act-card p {
+            font-size: 0.87rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* --- ENEMY ROSTER CARDS --- */
+        .enemy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.15rem;
+            margin: 1.35rem 0 1.75rem 0;
+        }
+
+        .enemy-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .enemy-card .media-frame {
+            margin: 0;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .enemy-card img {
+            width: 100%;
+            aspect-ratio: 16/10;
+            object-fit: cover;
+            display: block;
+            background: #0a0a0a;
+        }
+
+        .enemy-body {
+            padding: 1.25rem 1.35rem;
+            flex-grow: 1;
+        }
+
+        .enemy-role {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .enemy-body h4 {
+            font-family: var(--font-display);
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.45rem 0;
+        }
+
+        .enemy-body p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* --- SYSTEM BLOCKS & TABLES --- */
+        .system-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-left: 3px solid var(--accent);
+            border-radius: 12px;
+            padding: 1.45rem 1.55rem;
+            margin-bottom: 1.75rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .system-tag {
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .system-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.24rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.65rem 0;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            background: var(--bg-surface);
+            margin: 1.2rem 0 1.45rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+            text-align: left;
+        }
+
+        .data-table th {
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--text-main);
+            background: var(--bg-subtle);
+            padding: 0.8rem 0.95rem;
+            border-bottom: 1px solid var(--border-light);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 0.78rem 0.95rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-light);
+            line-height: 1.5;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table td strong {
+            color: var(--text-main);
+        }
+
+        /* --- INFOGRAPHIC CARD --- */
+        .infographic-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 1.4rem 1.5rem;
+            margin: 1.4rem 0 1.9rem 0;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+        }
+
+        .infographic-label {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 0.9rem;
+            display: block;
+        }
+
+        .infographic-card svg {
+            width: 100%;
+            min-width: 660px;
+            height: auto;
+            display: block;
+        }
+
+        /* --- COLLAPSIBLE BLUEPRINTUE ACCORDIONS --- */
+        .bp-accordion {
+            background: var(--bg-surface);
+            border: 1px solid var(--accent-border);
+            border-radius: 12px;
+            margin: 0.9rem 0;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .bp-accordion summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 1rem 1.35rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: var(--accent-soft);
+            transition: background 0.2s ease;
+            user-select: none;
+        }
+
+        .bp-accordion summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .bp-accordion summary::before {
+            content: '+';
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-right: 0.55rem;
+        }
+
+        .bp-accordion[open] summary::before {
+            content: '';
+            margin-right: 0;
+        }
+
+        .bp-accordion[open] summary::after {
+            content: '×';
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-left: auto;
+        }
+
+        .bp-accordion[open] summary {
+            border-bottom: 1px solid var(--accent-border);
+        }
+
+        .bp-accordion-body {
+            padding: 1.25rem 1.35rem 1.4rem 1.35rem;
+            background: var(--bg-surface);
+        }
+
+        .bp-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .bp-hint {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .bp-ext-link {
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            padding: 0.45rem 0.95rem;
+            border-radius: 50px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .bp-ext-link:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .bp-comment-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .bp-comment-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+            padding: 0.7rem 0.85rem;
+        }
+
+        .bp-comment-step {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .bp-comment-box p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.48;
+        }
+
+        .bp-comment-box code {
+            color: var(--text-main);
+            font-size: 0.78rem;
+        }
+
+        .bp-frame-wrap {
+            width: 100%;
+            height: 410px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #141414;
+            border: 1px solid var(--border-light);
+        }
+
+        .bp-frame-wrap iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* --- POST-MORTEM CARDS --- */
+        .pm-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.1rem;
+            margin: 1.35rem 0 1.75rem 0;
+        }
+
+        .pm-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 1.3rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pm-card.good { border-top: 3px solid #2e9e5b; }
+        .pm-card.bad { border-top: 3px solid #d45b3e; }
+        .pm-card.learned { border-top: 3px solid #d99b26; }
+
+        .pm-card h4 {
+            font-family: var(--font-display);
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.6rem 0;
+        }
+
+        .pm-card ul {
+            margin: 0;
+            padding-left: 1.15rem;
+            color: var(--text-muted);
+            font-size: 0.87rem;
+            line-height: 1.6;
+        }
+
+        .pm-card li {
+            margin-bottom: 0.42rem;
+        }
+
+        /* --- PDF VIEWER MODAL --- */
+        #viewer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 9999;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .viewer-controls {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 14px 20px;
+        }
+
+        .viewer-controls button {
+            padding: 9px 24px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: var(--font-display);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        #pdfFrame {
+            width: 100%;
+            flex-grow: 1;
+            border: none;
+        }
+
+        .project-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding-top: 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 860px) {
+            .pillar-grid,
+            .act-grid,
+            .enemy-grid,
+            .pm-grid,
+            .bp-comment-strip {
+                grid-template-columns: 1fr;
+            }
+
+            .bp-frame-wrap {
+                height: 340px;
+            }
+
+            .project-pagination {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .project-pagination a {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    
+        .role-switch-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.65rem 1rem;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1.35rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+        .role-switch-strip a {
+            font-family: var(--font-display);
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+        }
+        .role-switch-strip a:hover {
+            color: var(--accent);
+        }
+        .role-switch-strip .switch-alt {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            padding: 0.34rem 0.85rem;
+            border-radius: 999px;
+        }
+        .role-switch-strip .switch-alt:hover {
+            background: var(--accent);
+            color: #FFFFFF;
+        }
+    
+        /* --- MOBILE / TABLET STICKY SECTION JUMP BAR --- */
+        .mobile-section-bar {
+            display: none;
+        }
+        @media (max-width: 1024px) {
+            .mobile-section-bar {
+                display: flex;
+                align-items: center;
+                gap: 0.45rem;
+                position: sticky;
+                top: 62px;
+                z-index: 900;
+                background: var(--bg-surface);
+                border: 1px solid var(--border-light);
+                border-radius: 10px;
+                padding: 0.55rem 0.75rem;
+                margin-bottom: 1.25rem;
+                box-shadow: var(--shadow-sm);
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .mobile-section-bar::-webkit-scrollbar {
+                display: none;
+            }
+            .mobile-section-bar .msb-label {
+                font-family: var(--font-display);
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.9px;
+                color: var(--text-muted);
+                flex-shrink: 0;
+                margin-right: 0.15rem;
+            }
+            .mobile-section-bar a {
+                font-family: var(--font-display);
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: var(--text-main);
+                background: var(--bg-page);
+                border: 1px solid var(--border-light);
+                border-radius: 999px;
+                padding: 0.32rem 0.72rem;
+                flex-shrink: 0;
+                white-space: nowrap;
+                transition: border-color 0.18s ease, color 0.18s ease;
+            }
+            .mobile-section-bar a:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+            .mobile-section-bar a.msb-accent {
+                background: var(--accent-soft);
+                border-color: var(--accent-border);
+                color: var(--accent);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .right-sidebar {
+                display: none !important;
+            }
+            body:has(.right-sidebar) .back-to-top-btn {
+                display: flex !important;
+            }
+        }
+
+        .video-embed iframe,
+        .bpue-embed iframe {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }
+    </style>
+</head>
+<body id="top">
+
+    <header class="minimal-header">
+        <div class="header-content">
+            <a href="index.html" class="logo">KARUNA KETAN.</a>
+            <div class="nav-right">
+                <nav>
+                                        <ul class="nav-links" id="nav-links">
+                        <li><a href="game-design.html" class="active-nav">Game Design</a></li>
+                        <li><a href="technical-design.html">Technical Design</a></li>
+                        <li><a href="documents.html">Documents</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="resume.html" class="header-resume-btn">RESUME</a></li>
+                    </ul>
+                </nav>
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Mode" title="Switch Theme">🌙</button>
+                <button class="menu-toggle" id="mobile-menu-btn" aria-label="Toggle navigation">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- FULL-WIDTH AUTO + MANUAL HERO SLIDER (IMAGES & GIFS) -->
+    <div class="case-hero">
+        <div class="hero-slider" id="heroSlider">
+            <div class="hero-slide active-slide"><img src="assets/Horror/EOF.png" alt="Eclipse of Fear Key Art"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Game_Overview.gif" alt="Campus Opening Atmosphere"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Combat_Minion_Reaction.gif" alt="Pistol Combat and Minion Reaction"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Paper_Lives_Burn.gif" alt="Diegetic Paper Lives Burning"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Boss_Eclipse_Chase.gif" alt="Boss Eclipse Final Chase"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Flashlight_Atmosphere.gif" alt="Flashlight Room Exploration"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Inner_Thoughts_Mechanic.gif" alt="Inner Thoughts 3D Prompt"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Minions.gif" alt="Minion Patrol and Chase"></div>
+            <div class="hero-slide"><img src="assets/Horror/Images/4.jpg" alt="Night Campus Exterior"></div>
+            <div class="hero-slide"><img src="assets/Horror/Images/11.jpg" alt="Corridor Combat Encounter"></div>
+            <div class="hero-slide"><img src="assets/Horror/Images/14.jpg" alt="Multi-Enemy Campus Encounter"></div>
+
+            <button class="slider-btn prev" onclick="moveSlideManual(-1)" aria-label="Previous Slide">&#10094;</button>
+            <button class="slider-btn next" onclick="moveSlideManual(1)" aria-label="Next Slide">&#10095;</button>
+            <div class="slider-dots" id="dotsContainer"></div>
+        </div>
+    </div>
+
+    <div class="case-layout">
+        <main class="case-content">
+                        <div class="role-switch-strip">
+                <a href="game-design.html">← All Game Design Projects</a>
+                <a href="eof-td.html" class="switch-alt">Switch to Technical Design View →</a>
+            </div>
+                        <nav class="mobile-section-bar" aria-label="Section shortcuts">
+                <span class="msb-label">Jump to:</span>
+                <a href="#overview">01. Overview &amp; Pillars</a>
+                <a href="#pacing-acts">02. Loops &amp; Three-Act Pacing</a>
+                <a href="#systems">03. Systems &amp; In-World UI</a>
+                <a href="#enemies">04. Enemies &amp; 4-Wave AI</a>
+                <a href="#level-design">05. Level Design &amp; Lighting</a>
+                <a href="#process-postmortem">06. Process &amp; Post-Mortem</a>
+                <a href="resume.html" class="msb-accent">Resume ↗</a>
+            </nav>
+            <div class="case-header-block">
+                <span class="section-label">Survival Horror Prototype // Game Design</span>
+                <h1 class="case-title">Eclipse of Fear</h1>
+                <p class="case-subtitle">
+                    A first-person survival horror prototype set on a college campus after midnight. Built in Unreal Engine 5 around psychological pressure, a paper-based "Lives as Papers" health system, a Blackboard-driven Boss Behavior Tree, and 4 milestone-triggered enemy waves.
+                </p>
+
+                <div class="meta-strip">
+                    <span><strong>Genre:</strong> First-Person Survival Horror</span>
+                    <span><strong>Role:</strong> Game &amp; Technical Designer</span>
+                    <span><strong>Team:</strong> 2 Members</span>
+                    <span><strong>Duration:</strong> 1 Month</span>
+                    <span><strong>Engine:</strong> Unreal Engine 5 (Blueprints &amp; Behavior Trees)</span>
+                </div>
+
+                <div class="tag-pill-row">
+                    <span class="tech-pill">Unreal Engine 5</span>
+                    <span class="tech-pill">Behavior Trees &amp; Blackboard</span>
+                    <span class="tech-pill">4-Wave AI Escalation</span>
+                    <span class="tech-pill">In-World UI</span>
+                    <span class="tech-pill">Event Dispatchers</span>
+                    <span class="tech-pill">BPI Save Architecture</span>
+                </div>
+
+                <div class="doc-actions">
+                    <a href="https://karuna-ketan.itch.io/eclipse-of-fear" target="_blank" rel="noopener noreferrer" class="btn-solid">Play on itch.io ↗</a>
+                    <a href="https://youtu.be/1dZkr-uP_7M" target="_blank" rel="noopener noreferrer" class="btn-outline">Watch Full Walkthrough ↗</a>
+                    <button type="button" onclick="openPDF('assets/Horror/EOF_GDD.pdf')" class="doc-pill">GDD (PDF) ↗</button>
+                    <button type="button" onclick="openPDF('assets/Horror/EOF_Datas.pdf')" class="doc-pill">Data Sheets (PDF) ↗</button>
+                    <button type="button" onclick="openPDF('assets/Horror/Feature Document_Fear Lockdown.pdf')" class="doc-pill">Fear Lockdown Doc ↗</button>
+                </div>
+
+                <div class="highlights-box">
+                    <h2 class="highlights-title">★ Key Game Design Highlights</h2>
+                    <ul class="highlights-list">
+                        <li>Designed the <strong>"Lives as Papers"</strong> system, replacing standard health bars so getting caught physically burns away 1 of your 3 quest forms.</li>
+                        <li>Crafted <strong>"Inner Thoughts"</strong> narrative cues and environmental lighting contrast to guide players across a dark campus without HUD waypoints.</li>
+                        <li>Structured a <strong>Three-Act horror pacing curve</strong> with 4 escalating enemy patrol waves tied directly to key story pickups.</li>
+                        <li>Practiced <strong>scope discipline</strong> by cutting secondary dynamic door lockdowns mid-project so the core patrol, boss chase, and save loop shipped polished.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- ZONE 1: GAME & LEVEL DESIGN                               -->
+            <!-- ========================================================= -->
+            <div class="zone-divider">
+                <span class="zone-tag">Game Design // Pacing, Systems &amp; Campus Layout</span>
+                <h2 class="zone-heading">Game Design &amp; Horror Pacing</h2>
+            </div>
+
+            <!-- 01. OVERVIEW & PILLARS -->
+            <section id="overview" class="content-section">
+                <h2 class="block-title">01. Overview &amp; Design Pillars</h2>
+                <p class="copy-text">
+                    What creates more anxiety for a college student: ghosts or paperwork? <strong>Eclipse of Fear</strong> drops you onto a quiet campus after midnight with an ordinary student errand: collect and submit mandatory leave forms before morning. Every form you deliver escalates the threat, turning familiar hostels and faculty corridors into a tense survival run.
+                </p>
+
+                <div class="video-embed">
+                    <iframe src="https://www.youtube.com/embed/paz1Ce8xFJc" title="Eclipse of Fear Trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+
+                <div class="pillar-grid">
+                    <div class="pillar-card">
+                        <h4>1. Grounded Campus Layout</h4>
+                        <p>Hostels, hallways, and faculty rooms follow realistic building logic so players navigate by spatial memory, landmarks, and sightlines instead of mini-maps.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>2. Lives as Papers</h4>
+                        <p>Standard heart icons are replaced with the 3 physical leave forms you carry. Getting caught burns a page to ash, tying survival directly to your objective.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>3. Inner Thoughts Cues</h4>
+                        <p>Short lines of inner monologue appear in world space when entering key rooms, pointing players toward tools like the flashlight without popup tutorials.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>4. Danger Tied to Progress</h4>
+                        <p>Completing each objective triggers the next enemy spawner tier and shuts off warm safe-room lights, making progress feel tense rather than safe.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 02. GAMEPLAY LOOPS & THREE-ACT PACING -->
+            <section id="pacing-acts" class="content-section">
+                <h2 class="block-title">02. Gameplay Loops &amp; Three-Act Emotional Pacing</h2>
+                <p class="copy-text">
+                    Rather than relying on random jump scares, we structured player tension across nested gameplay loops and a deliberate three-act emotional curve (<strong>Curiosity &rarr; Anxiety &rarr; Panic</strong>):
+                </p>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/Horror/Images/GameplayLoop.png" alt="Eclipse of Fear Gameplay Loop Diagram">
+                        <div class="media-caption"><strong>Core Gameplay Loop:</strong> Exploring dark wings, managing scarce ammo and flashlight cones, submitting forms, and surviving the wave escalation.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/GIF_Vids/Game_Overview.gif" alt="Eclipse of Fear Campus Atmosphere">
+                        <div class="media-caption"><strong>Opening Atmosphere:</strong> Dense night fog, distant sodium streetlights, and long campus sightlines establish vulnerability early.</div>
+                    </div>
+                </div>
+
+                <div class="act-grid">
+                    <div class="act-card">
+                        <span class="act-tag">Act I // Curiosity</span>
+                        <h4>The Hostel &amp; Tutorial Setup</h4>
+                        <p>Safe starting zone that teaches movement, desk interaction, and flashlight use while establishing the missing leave forms and early tutorial patrols.</p>
+                    </div>
+                    <div class="act-card">
+                        <span class="act-tag">Act II // Anxiety</span>
+                        <h4>The Academic Block</h4>
+                        <p>Corridors open up into multi-door wings. Submitting the CM Application triggers stronger Minion spawns, shifting gameplay from exploration to resource management.</p>
+                    </div>
+                    <div class="act-card">
+                        <span class="act-tag">Act III // Panic</span>
+                        <h4>HOD &amp; Director Key Escape</h4>
+                        <p>Acquiring the HOD and Director keys unleashes peak-speed Minions alongside <strong>The Eclipse</strong> boss chase, turning the return sprint into a high-pressure escape.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 03. CORE SYSTEMS & IN-WORLD UI -->
+            <section id="systems" class="content-section">
+                <h2 class="block-title">03. Core Systems &amp; In-World UI</h2>
+                <p class="copy-text">
+                    Every HUD element was designed to stay minimal and grounded in the student's situation so nothing pulls the player out of the dark campus environment:
+                </p>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/Horror/Images/LD_4.jpg" alt="Annotated Diegetic HUD Breakdown">
+                        <div class="media-caption"><strong>Diegetic HUD Layout:</strong> Three physical leave forms track remaining lives beside a dual-ring Health/Stamina gauge and minimal pistol ammo counter (<code>7 | 3</code>).</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/Tech/WBP_HUD.png" alt="UMG Widget Hierarchy in Unreal Engine 5">
+                        <div class="media-caption"><strong>UMG Hierarchy (<code>WBP_HUD</code>):</strong> Radial <code>Health_Slider</code> and <code>Stamina_Slider</code> paired with <code>LifeIcon_1</code> through <code>LifeIcon_3</code> and a full-screen <code>DamageImage</code> flash.</div>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="media-frame">
+                        <img src="assets/Horror/GIF_Vids/Paper_Lives_Burn.gif" alt="Diegetic Paper Lives Burning UI">
+                        <div class="media-caption"><strong>Lives as Papers:</strong> Depleting the health ring swaps the active form from parchment to burning ash before respawning at the last checkpoint.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/GIF_Vids/Inner_Thoughts_Mechanic.gif" alt="Inner Thoughts 3D World Text">
+                        <div class="media-caption"><strong>Inner Thoughts:</strong> Trigger volumes display 5-second world-space thoughts that nudge players toward key doors and tools without HUD arrows.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/GIF_Vids/Flashlight_Atmosphere.gif" alt="Flashlight Cone Exploration">
+                        <div class="media-caption"><strong>Flashlight Trade-Off:</strong> Narrow beam lighting reveals desk notes and corridor exits while making the player easier to spot down long hallways.</div>
+                    </div>
+                </div>
+
+                <div class="highlights-box" style="margin-top: 1.4rem;">
+                    <h3 class="highlights-title">Scope Management: Cutting "Fear Lockdown" to Ship on Time</h3>
+                    <p class="copy-text" style="margin-bottom: 0;">
+                        I originally wrote a full feature spec for <strong>Fear Lockdown</strong> (available in the document pills above), where submitting each form would permanently seal building wings, blare campus alarms, and trap players inside timed lockdown zones. Halfway through our 1-month schedule, I cut the dynamic door lockdowns so we could focus on polishing the 4 enemy spawner tiers, Boss Behavior Tree, and save persistence. Cutting an ambitious secondary feature early let us ship a complete, stable prototype instead of a half-working build.
+                    </p>
+                </div>
+            </section>
+
+            <!-- 04. ENEMY ROSTER & 4-WAVE ESCALATION -->
+            <section id="enemies" class="content-section">
+                <h2 class="block-title">04. Enemy Roster &amp; 4-Wave Escalation</h2>
+
+                <div class="enemy-grid">
+                    <div class="enemy-card">
+                        <div class="media-frame">
+                            <img src="assets/Horror/Images/Minion.jpg" alt="Minion Enemy Character Render">
+                        </div>
+                        <div class="enemy-body">
+                            <span class="enemy-role">Patrol &amp; Pressure Threat // 4 Escalating Variants</span>
+                            <h4>Campus Minions</h4>
+                            <p>Roam exterior walkways and academic corridors in packs. Can be staggered or defeated with scarce pistol rounds, forcing players to choose between spending bullets or breaking line of sight.</p>
+                        </div>
+                    </div>
+                    <div class="enemy-card">
+                        <div class="media-frame">
+                            <img src="assets/Horror/Images/Boss.jpg" alt="The Eclipse Boss Character Render">
+                        </div>
+                        <div class="enemy-body">
+                            <span class="enemy-role">Relentless Apex Stalker // Behavior Tree AI</span>
+                            <h4>The Eclipse</h4>
+                            <p>Enters during the late-game key hunt. Driven by a self-aborting Behavior Tree that immediately switches from roaming to relentless pursuit the moment its sight cone catches the player.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="system-card">
+                    <span class="system-tag">System Architecture // Milestone-Driven Spawner Tiers</span>
+                    <h3>4-Wave Speed &amp; Hearing Escalation</h3>
+                    <p class="copy-text">
+                        Rather than inflating enemy hit points into bullet sponges, the 4 spawner classes scale <strong>movement speed and acoustic sensitivity</strong> at each story milestone while locking PawnSensing intervals at <code>0.05s</code> so detection stays snappy and predictable.
+                    </p>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Wave &amp; Spawner Class</th>
+                                    <th>Story Trigger</th>
+                                    <th>Max Walk Speed</th>
+                                    <th>Hearing Threshold</th>
+                                    <th>Design Intent</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Wave 1 (Tutorial)</strong><br><code>1TutorialMinionSpawner</code></td>
+                                    <td>Flashlight &amp; Pistol pickup</td>
+                                    <td><code>300.0 cm/s</code></td>
+                                    <td><code>2158.55</code></td>
+                                    <td>Teaches sightlines, aiming, and sprint spacing safely</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Wave 2 (Escalation)</strong><br><code>2AfterCMAppMinionSpawner</code></td>
+                                    <td>CM Application submitted</td>
+                                    <td><code>335.0 cm/s</code></td>
+                                    <td><code>1900.0</code></td>
+                                    <td>Pressures players navigating multi-door academic wings</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Wave 3 (High Alert)</strong><br><code>3AfterHODKeyMinionSpawner</code></td>
+                                    <td>HOD Office Key acquired</td>
+                                    <td><code>400.0 cm/s</code> (+33%)</td>
+                                    <td><code>1400.0</code> (Tighter)</td>
+                                    <td>Detects quieter footsteps from further away; punishes reckless sprinting</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Wave 4 (Climax)</strong><br><code>4AfterDirectorKeyMinionSpawner</code></td>
+                                    <td>Director Key + Boss active</td>
+                                    <td><code>400.0 cm/s</code> + Boss</td>
+                                    <td><code>1400.0</code> + LOS Chase</td>
+                                    <td>Full-campus pursuit combining fast Minions and The Eclipse</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid-3" style="margin-top: 1rem;">
+                        <div class="media-frame">
+                            <img src="assets/Horror/GIF_Vids/Minions.gif" alt="Minion Wave Patrol and Chase Gameplay">
+                            <div class="media-caption"><strong>Exterior Patrols:</strong> Minions sweep campus courtyards and sprint once the player enters their <code>90°</code> vision cone.</div>
+                        </div>
+                        <div class="media-frame">
+                            <img src="assets/Horror/GIF_Vids/Combat_Minion_Reaction.gif" alt="Combat Minion Hit Reaction">
+                            <div class="media-caption"><strong>Close-Quarters Combat:</strong> Limited magazine capacity turns corridor encounters into tense shot-placement tests.</div>
+                        </div>
+                        <div class="media-frame">
+                            <img src="assets/Horror/GIF_Vids/Boss_Eclipse_Chase.gif" alt="Boss Eclipse Pursuit">
+                            <div class="media-caption"><strong>The Eclipse Pursuit:</strong> Once spotted, The Eclipse aborts its search wait timer and pressures the player toward safe doors.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 05. LEVEL DESIGN & LIGHTING CUES -->
+            <section id="level-design" class="content-section">
+                <h2 class="block-title">05. Level Design, Spatial Flow &amp; Lighting Cues</h2>
+                <p class="copy-text">
+                    With no mini-map or floating objective markers, the campus relies on color-coded landmarks, doorway framing, and warm-to-cold lighting shifts to keep players oriented:
+                </p>
+
+                <div class="media-frame">
+                    <img src="assets/Horror/Images/LD.png" alt="Top-Down Color-Coded Campus Map">
+                    <div class="media-caption"><strong>Top-Down Campus Flow Map:</strong> Color-coded breakdown of the Hostel spawn, central courtyard crossroads, and Academic/Admin wings (<code>MB1</code>, <code>MB2</code>, <code>RB1</code>, <code>RB2</code>).</div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="media-frame">
+                        <img src="assets/Horror/Images/LD_1.jpg" alt="Warm Guidance vs Cold Darkness Lighting">
+                        <div class="media-caption"><strong>Lighting Shift:</strong> Warm hallway lights mark active objective rooms, then cut out after form delivery to signal rising danger.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/Images/LD_2.jpg" alt="Corridor Sightlines and Choke Points">
+                        <div class="media-caption"><strong>Sightline Control:</strong> Long corridors give early visual warning of patrolling silhouettes before entering engagement range.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/Images/LD_3.jpg" alt="Architectural Framing of Academic Entrance">
+                        <div class="media-caption"><strong>Architectural Framing:</strong> High-contrast spotlights and overhead signage pull player attention straight to primary entrances.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 06. PAPER TO ENGINE & POST-MORTEM -->
+            <section id="process-postmortem" class="content-section">
+                <h2 class="block-title">06. Paper to Engine &amp; Post-Mortem</h2>
+                <p class="copy-text">
+                    Before building in Unreal Engine 5, we mapped out the complete beat-by-beat progression flow, room connections, enemy spawn waves, save checkpoints, and ammo budgets on paper, then translated them into a spatial blockout and final lighting pass:
+                </p>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/Horror/RAW/2.png" alt="Early Campus Layout Blockout">
+                        <div class="media-caption"><strong>Phase 1 (Spatial Blockout):</strong> Top-down corridor loop marking Hostel rooms (<code>H1–H5</code>), <code>Open/Closed</code> gates, wing zoning (<code>MB1</code>, <code>MB2</code>, <code>RB1</code>, <code>RB2</code>), and Boss/Minion spawn nodes.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/Images/5.jpg" alt="Final Engine Lighting Pass">
+                        <div class="media-caption"><strong>Phase 2 (Engine Lighting Pass):</strong> Final hallway proportions, volumetric fog, and contrast framing in Unreal Engine 5.</div>
+                    </div>
+                </div>
+
+                <h3 class="sub-block-title">Design Notebook: Progression, Wayfinding, Economy &amp; Save Architecture</h3>
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/Horror/RAW/1.jpeg" alt="Notebook Page 1: End-to-End Level Progression Flow">
+                        <div class="media-caption"><strong>Page 01 | End-to-End Level Flow:</strong> Maps beat-by-beat progression from Hostel 1 controls, flashlight, and 3 applications to the <code>H5</code> gun pickup, tension zones, and escalating Minion/Boss encounters (<code>MB1</code> to <code>MB2</code>), tagged with Widget (<code>W</code>) and Level Design Principle (<code>LDP</code>) triggers.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/RAW/4.jpeg" alt="Notebook Page 2: Act III Climax and Key Loop">
+                        <div class="media-caption"><strong>Page 02 | Act III Climax &amp; Key Loop:</strong> Continues the progression flow into the final Boss + Minion encounter in <code>MB2</code>, unlocking the Director Door, submitting the 3rd leave form, and escaping back to the Hostel, alongside the <code>CM Cabin &rarr; HOD Key &rarr; HOD Room</code> loop.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/RAW/5.jpeg" alt="Notebook Page 3: Pencil Campus Floorplan and Pickup Zoning">
+                        <div class="media-caption"><strong>Page 03 | Campus Floorplan &amp; Pickup Zoning:</strong> Early pencil map laying out the Hostel start, <code>Open/Closed</code> perimeter gates, environmental tension triggers (<code>Env</code>), enemy patrol zones (red markers), and room-by-room Ammo/Health Kit placements (<code>H3, H5, RB1, RB2, MB1, MB2</code>).</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/RAW/3.jpeg" alt="Notebook Page 4: Environmental Wayfinding and Signage Sketches">
+                        <div class="media-caption"><strong>Page 04 | Wayfinding &amp; Signage Sketches:</strong> Level design principle (<code>LDP</code>) notes and directional nameplate layouts guiding players to the AD Department, CSE Block, HOD Room floor, and Director Room without HUD waypoints.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/RAW/6.jpeg" alt="Notebook Page 5: Milestone Enemy Spawner and Resource Table">
+                        <div class="media-caption"><strong>Page 05 | Milestone Enemy Spawner &amp; Resource Table:</strong> Defines exact <code>Minion</code> and <code>Boss</code> spawn counts alongside Ammo (<code>A</code>) and Extra Health (<code>E</code>) budgets across all 5 story milestones, scaling up to 10 enemies and 40 ammo after the Director Key.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/RAW/9.jpeg" alt="Notebook Page 6: Ammo Distribution and Playtest Bug Log">
+                        <div class="media-caption"><strong>Page 06 | Ammo Distribution &amp; Playtest Bug Log:</strong> Balances bullet pickups from <code>5</code> in the starting pistol up to <code>50</code> in <code>MB2</code>, paired with playtest bug catches: fixing respawn ammo exploits, kiosk <code>Hold E</code> UI prompts, and the final Hostel escape trigger.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/RAW/7.jpeg" alt="Notebook Page 7: Opening Sequence Checkpoint Save Triggers">
+                        <div class="media-caption"><strong>Page 07 | Opening Sequence Save Triggers:</strong> Granular checkpoint trigger list covering the early Hostel tutorial flow, room exit, tutorial start, pre-gun pickup, post-gun pickup, and crossing the Open Gate.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/RAW/8.jpeg" alt="Notebook Page 8: Auto-Save vs Manual Kiosk Save Flow">
+                        <div class="media-caption"><strong>Page 08 | Auto-Save (AS) vs. Manual Kiosk Save (MS) Flow:</strong> Separates automatic milestone checkpoints (<code>AS</code>) after key pickups and form deliveries from manual kiosk save stations (<code>MS</code>) placed outside <code>H5</code>, <code>MB1</code>, <code>RB1</code>, <code>MB2</code>, and the Director's Room.</div>
+                    </div>
+                </div>
+
+                <div class="pm-grid">
+                    <div class="pm-card good">
+                        <h4>What Went Right</h4>
+                        <ul>
+                            <li>Campus lighting contrast and volumetric fog build dread before an enemy even enters sight.</li>
+                            <li>"Lives as Papers" turned health loss into a tangible loss of quest progress rather than an abstract health bar.</li>
+                            <li>Modular spawners and Event Dispatchers made adding new wave triggers fast and bug-free.</li>
+                        </ul>
+                    </div>
+                    <div class="pm-card bad">
+                        <h4>What Went Wrong</h4>
+                        <ul>
+                            <li>Multiple Minions occasionally bunched up in narrow academic doorways during Wave 3 chases.</li>
+                            <li>Spent too much early sprint time placing interior furniture before locking enemy walk speeds.</li>
+                        </ul>
+                    </div>
+                    <div class="pm-card learned">
+                        <h4>What I Learned</h4>
+                        <ul>
+                            <li>Validate corridor widths against AI capsule sizes during graybox blockout before dressing rooms.</li>
+                            <li>A +33% increase in enemy walk speed and tighter hearing thresholds creates far more panic than extra HP.</li>
+                            <li>Cutting secondary features like <em>Fear Lockdown</em> early protects the core gameplay loop.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="sub-block-title">Uncut Gameplay Walkthrough</h3>
+                <div class="video-embed">
+                    <iframe src="https://www.youtube.com/embed/1dZkr-uP_7M" title="Eclipse of Fear Full Walkthrough" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- ZONE 2: TECHNICAL DESIGN                                  -->
+            <!-- ========================================================= -->
+            
+            <div class="project-pagination">
+                <a href="scttv-gd.html" class="doc-pill">← Previous: Shattered Charms</a>
+                <a href="jumprift-gd.html" class="btn-solid">Next: JumpRift →</a>
+            </div>
+        </main>
+
+        <!-- RIGHT-SIDE FLOATING TABLE OF CONTENTS -->
+        <aside class="right-sidebar" aria-label="Page Contents">
+            <h2 class="toc-heading" title="Scroll to top">Contents</h2>
+            <ul class="toc-list">
+                <li class="toc-item"><a href="#overview" class="toc-link">01. Overview &amp; Pillars</a></li>
+                <li class="toc-item"><a href="#pacing-acts" class="toc-link">02. Loops &amp; Three-Act Pacing</a></li>
+                <li class="toc-item"><a href="#systems" class="toc-link">03. Systems &amp; In-World UI</a></li>
+                <li class="toc-item"><a href="#enemies" class="toc-link">04. Enemies &amp; 4-Wave AI</a></li>
+                <li class="toc-item"><a href="#level-design" class="toc-link">05. Level Design &amp; Lighting</a></li>
+                <li class="toc-item"><a href="#process-postmortem" class="toc-link">06. Process &amp; Post-Mortem</a></li>
+            </ul>
+            <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 0.45rem;">
+                <a href="eof-td.html" class="toc-link" style="color: var(--accent); font-weight: 700; border-left-color: var(--accent); background: var(--accent-soft);">Technical Design View →</a>
+                <a href="game-design.html" class="toc-link">← All Game Design</a>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="mailto:gamesbykarunaket@gmail.com">Email</a>
+            <a href="https://www.linkedin.com/in/karunaket/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://karuna-ketan.itch.io/" target="_blank" rel="noopener noreferrer">itch.io</a>
+        </div>
+        <p class="footer-copy">© 2026 Karuna Ketan.</p>
+    </footer>
+
+    <!-- PDF VIEWER MODAL -->
+    <div id="viewer">
+        <div class="viewer-controls">
+            <button type="button" onclick="closePDF()">✕ Close Document</button>
+        </div>
+        <iframe id="pdfFrame" title="Document Viewer"></iframe>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const heroSlider = document.getElementById('heroSlider');
+            const heroSlides = document.querySelectorAll('.hero-slide');
+            const dotsContainer = document.getElementById('dotsContainer');
+            let currentHeroSlide = 0;
+            let heroSlideInterval;
+
+            if (heroSlides.length > 0 && dotsContainer) {
+                heroSlides.forEach((_, i) => {
+                    const dot = document.createElement('div');
+                    dot.classList.add('dot');
+                    if (i === 0) dot.classList.add('active-dot');
+                    dot.onclick = () => jumpToSlide(i);
+                    dotsContainer.appendChild(dot);
+                });
+
+                const heroDots = document.querySelectorAll('.dot');
+
+                function showHeroSlide(index) {
+                    heroSlides.forEach(s => s.classList.remove('active-slide'));
+                    heroDots.forEach(d => d.classList.remove('active-dot'));
+                    currentHeroSlide = index;
+                    if (currentHeroSlide >= heroSlides.length) currentHeroSlide = 0;
+                    if (currentHeroSlide < 0) currentHeroSlide = heroSlides.length - 1;
+                    heroSlides[currentHeroSlide].classList.add('active-slide');
+                    heroDots[currentHeroSlide].classList.add('active-dot');
+                }
+
+                function startAutoSlide() {
+                    clearInterval(heroSlideInterval);
+                    heroSlideInterval = setInterval(() => showHeroSlide(currentHeroSlide + 1), 5000);
+                }
+
+                window.moveSlideManual = function(step) {
+                    showHeroSlide(currentHeroSlide + step);
+                    startAutoSlide();
+                };
+
+                window.jumpToSlide = function(index) {
+                    showHeroSlide(index);
+                    startAutoSlide();
+                };
+
+                if (heroSlider) {
+                    heroSlider.addEventListener('mouseenter', () => clearInterval(heroSlideInterval));
+                    heroSlider.addEventListener('mouseleave', startAutoSlide);
+                }
+
+                startAutoSlide();
+            }
+        });
+
+        function openPDF(pdfSrc) {
+            document.getElementById('pdfFrame').src = pdfSrc;
+            document.getElementById('viewer').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePDF() {
+            document.getElementById('viewer').style.display = 'none';
+            document.getElementById('pdfFrame').src = '';
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>

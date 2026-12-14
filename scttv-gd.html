@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Shattered Charms: Through The Veil - Action RPG prototype by Karuna Ketan featuring a Dual-Slot Charm Fusion system, Jewel-gated weapon purification, and a Behavior Tree boss encounter in Unreal Engine 5.">
+    <title>Shattered Charms | Game Design | Karuna Ketan</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D45B3E'/%3E%3Cpath d='M21 24h22a9 9 0 0 1 8.8 10.9l-2.1 9.5a5.5 5.5 0 0 1-9.4 2.6L36 42.5h-8l-4.3 4.5a5.5 5.5 0 0 1-9.4-2.6l-2.1-9.5A9 9 0 0 1 21 24z' fill='%23FAF9F5'/%3E%3Crect x='20' y='30' width='2.5' height='7' rx='1' fill='%23D45B3E'/%3E%3Crect x='17.75' y='32.25' width='7' height='2.5' rx='1' fill='%23D45B3E'/%3E%3Ccircle cx='42' cy='31.5' r='1.7' fill='%23D45B3E'/%3E%3Ccircle cx='45.5' cy='35' r='1.7' fill='%23D45B3E'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* --- HERO SLIDER CONTROLLERS (ARROWS & DOTS) --- */
+        .slider-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 6;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(15, 16, 20, 0.65);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+            padding: 0;
+        }
+
+        .slider-arrow:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .slider-arrow.prev-slide {
+            left: 1.25rem;
+        }
+
+        .slider-arrow.next-slide {
+            right: 1.25rem;
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.65rem;
+            border-radius: 999px;
+            background: rgba(15, 16, 20, 0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .slider-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: none;
+            padding: 0;
+            background: rgba(255, 255, 255, 0.42);
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .slider-dot:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .slider-dot.active-dot {
+            background: #FFFFFF;
+            transform: scale(1.22);
+        }
+
+        @media (max-width: 600px) {
+            .slider-arrow {
+                width: 34px;
+                height: 34px;
+            }
+            .slider-arrow.prev-slide {
+                left: 0.75rem;
+            }
+            .slider-arrow.next-slide {
+                right: 0.75rem;
+            }
+            .slider-dots {
+                bottom: 0.65rem;
+            }
+        }
+
+        /* --- DOC ACTION PILLS --- */
+        .doc-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            margin: 1.15rem 0 2.25rem 0;
+        }
+
+        .doc-pill {
+            font-family: var(--font-display);
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 0.62rem 1.2rem;
+            border: 1px solid var(--border-light);
+            background: var(--bg-surface);
+            border-radius: 50px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .doc-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* --- ZONE DIVIDERS --- */
+        .zone-divider {
+            padding: 1.35rem 1.6rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--accent);
+            border-radius: 12px;
+            margin: 0 0 2.2rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .zone-divider.zone-two {
+            margin-top: 3.75rem;
+        }
+
+        .zone-tag {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .zone-heading {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        /* --- PILLAR & TECH SPEC CARDS --- */
+        .pillar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.1rem;
+            margin: 1.35rem 0 1.75rem 0;
+        }
+
+        .pillar-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 1.25rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pillar-card h4 {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.4rem 0;
+        }
+
+        .pillar-card p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* --- SVG INFOGRAPHIC CARD --- */
+        .infographic-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 1.4rem 1.5rem;
+            margin: 1.5rem 0 2rem 0;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+        }
+
+        .infographic-label {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 0.9rem;
+            display: block;
+        }
+
+        .infographic-card svg {
+            width: 100%;
+            min-width: 620px;
+            height: auto;
+            display: block;
+        }
+
+        /* --- BALANCING & TECH TABLES --- */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            background: var(--bg-surface);
+            margin: 1.35rem 0 1.75rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.87rem;
+            text-align: left;
+        }
+
+        .data-table th {
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--text-main);
+            background: var(--bg-subtle);
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-light);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 0.8rem 1rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-light);
+            line-height: 1.5;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table td strong {
+            color: var(--text-main);
+        }
+
+        .slot-pill {
+            display: inline-block;
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent-border);
+        }
+
+        /* --- CALLOUT BOX --- */
+        .callout-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-left: 3px solid var(--accent);
+            border-radius: 10px;
+            padding: 1.1rem 1.3rem;
+            margin: 1.35rem 0;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.65;
+        }
+
+        .callout-box strong {
+            color: var(--text-main);
+        }
+
+        /* --- PREVIOUS / NEXT PROJECT PAGINATION --- */
+        .project-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding-top: 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .pillar-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .project-pagination {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .project-pagination a {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    
+        .role-switch-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.65rem 1rem;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1.35rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+        .role-switch-strip a {
+            font-family: var(--font-display);
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+        }
+        .role-switch-strip a:hover {
+            color: var(--accent);
+        }
+        .role-switch-strip .switch-alt {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            padding: 0.34rem 0.85rem;
+            border-radius: 999px;
+        }
+        .role-switch-strip .switch-alt:hover {
+            background: var(--accent);
+            color: #FFFFFF;
+        }
+    
+        /* --- MOBILE / TABLET STICKY SECTION JUMP BAR --- */
+        .mobile-section-bar {
+            display: none;
+        }
+        @media (max-width: 1024px) {
+            .mobile-section-bar {
+                display: flex;
+                align-items: center;
+                gap: 0.45rem;
+                position: sticky;
+                top: 62px;
+                z-index: 900;
+                background: var(--bg-surface);
+                border: 1px solid var(--border-light);
+                border-radius: 10px;
+                padding: 0.55rem 0.75rem;
+                margin-bottom: 1.25rem;
+                box-shadow: var(--shadow-sm);
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .mobile-section-bar::-webkit-scrollbar {
+                display: none;
+            }
+            .mobile-section-bar .msb-label {
+                font-family: var(--font-display);
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.9px;
+                color: var(--text-muted);
+                flex-shrink: 0;
+                margin-right: 0.15rem;
+            }
+            .mobile-section-bar a {
+                font-family: var(--font-display);
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: var(--text-main);
+                background: var(--bg-page);
+                border: 1px solid var(--border-light);
+                border-radius: 999px;
+                padding: 0.32rem 0.72rem;
+                flex-shrink: 0;
+                white-space: nowrap;
+                transition: border-color 0.18s ease, color 0.18s ease;
+            }
+            .mobile-section-bar a:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+            .mobile-section-bar a.msb-accent {
+                background: var(--accent-soft);
+                border-color: var(--accent-border);
+                color: var(--accent);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .right-sidebar {
+                display: none !important;
+            }
+            body:has(.right-sidebar) .back-to-top-btn {
+                display: flex !important;
+            }
+        }
+
+        .video-embed iframe,
+        .bpue-embed iframe {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }
+    </style>
+</head>
+<body id="top">
+
+    <header class="minimal-header">
+        <div class="header-content">
+            <a href="index.html" class="logo">KARUNA KETAN.</a>
+            <div class="nav-right">
+                <nav>
+                                        <ul class="nav-links" id="nav-links">
+                        <li><a href="game-design.html" class="active-nav">Game Design</a></li>
+                        <li><a href="technical-design.html">Technical Design</a></li>
+                        <li><a href="documents.html">Documents</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="resume.html" class="header-resume-btn">RESUME</a></li>
+                    </ul>
+                </nav>
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Mode" title="Switch Theme">🌙</button>
+                <button class="menu-toggle" id="mobile-menu-btn" aria-label="Toggle navigation">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- FULL-WIDTH HERO SLIDER WITH ARROWS & PAGINATION DOTS -->
+    <div class="case-hero">
+        <div class="hero-banner">
+            <div class="hero-slider" id="scttv-hero-slider" data-interval="3800">
+                <div class="hero-slide active-slide"><img src="assets/RPG/SCTTV.png" alt="Shattered Charms: Through The Veil Key Art"></div>
+                <div class="hero-slide"><img src="assets/RPG/GIF_Vids/Combat_Loop.gif" alt="Shattered Charms Combat Loop"></div>
+                <div class="hero-slide"><img src="assets/RPG/GIF_Vids/Boss_AI.gif" alt="Shattered Charms Veyla Boss Fight"></div>
+                <div class="hero-slide"><img src="assets/RPG/GIF_Vids/Charm_UI.gif" alt="Shattered Charms Dual-Slot Charm Fusion"></div>
+                <div class="hero-slide"><img src="assets/RPG/GIF_Vids/Sword_Upgrade.gif" alt="Shattered Charms Sword Purification"></div>
+                <div class="hero-slide"><img src="assets/RPG/GIF_Vids/Level_Transition.gif" alt="Shattered Charms World Exploration"></div>
+
+                <button type="button" class="slider-arrow prev-slide" aria-label="Previous slide">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <button type="button" class="slider-arrow next-slide" aria-label="Next slide">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+
+                <div class="slider-dots" role="tablist" aria-label="Hero media slides">
+                    <button type="button" class="slider-dot active-dot" data-slide="0" aria-label="Slide 1"></button>
+                    <button type="button" class="slider-dot" data-slide="1" aria-label="Slide 2"></button>
+                    <button type="button" class="slider-dot" data-slide="2" aria-label="Slide 3"></button>
+                    <button type="button" class="slider-dot" data-slide="3" aria-label="Slide 4"></button>
+                    <button type="button" class="slider-dot" data-slide="4" aria-label="Slide 5"></button>
+                    <button type="button" class="slider-dot" data-slide="5" aria-label="Slide 6"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TWO-COLUMN LAYOUT: MAIN CONTENT LEFT + STICKY TOC RIGHT -->
+    <div class="case-layout">
+        <main class="case-content">
+                        <div class="role-switch-strip">
+                <a href="game-design.html">← All Game Design Projects</a>
+                <a href="scttv-td.html" class="switch-alt">Switch to Technical Design View →</a>
+            </div>
+                        <nav class="mobile-section-bar" aria-label="Section shortcuts">
+                <span class="msb-label">Jump to:</span>
+                <a href="#overview">01. Overview &amp; Pillars</a>
+                <a href="#combat-loop">02. Combat &amp; Core Loop</a>
+                <a href="#charm-system">03. Dual-Slot Charm System</a>
+                <a href="#economy-gates">04. Economy &amp; Shrine Gates</a>
+                <a href="#enemy-boss-design">05. Enemy &amp; Boss Design</a>
+                <a href="#encounter-pacing">06. Hub-and-Spoke Pacing</a>
+                <a href="resume.html" class="msb-accent">Resume ↗</a>
+            </nav>
+            <div class="case-header-block">
+                <span class="section-label">Action RPG Prototype // Game Design</span>
+                <h1 class="case-title">Shattered Charms: Through The Veil</h1>
+                <p class="case-subtitle">
+                    A third-person dark fantasy Action RPG prototype built solo in Unreal Engine 5. Combines a Dual-Slot Charm Fusion system, Jewel-gated weapon purification, and a multi-phase Behavior Tree boss fight.
+                </p>
+
+                <div class="meta-strip">
+                    <span><strong>Genre:</strong> Third-Person Action RPG</span>
+                    <span><strong>Role:</strong> Solo Game &amp; Technical Designer</span>
+                    <span><strong>Engine:</strong> Unreal Engine 5 (Blueprints)</span>
+                    <span><strong>Duration:</strong> 3 Months</span>
+                    <span><strong>Scope:</strong> 20-30 Min Prototype</span>
+                    <span><strong>Platform:</strong> PC (KB/M + Gamepad)</span>
+                </div>
+
+                <div class="tag-pill-row">
+                    <span class="tech-pill">Unreal Engine 5</span>
+                    <span class="tech-pill">Blueprints</span>
+                    <span class="tech-pill">Data-Driven Systems</span>
+                    <span class="tech-pill">Combat &amp; Boss AI</span>
+                    <span class="tech-pill">Game Economy</span>
+                    <span class="tech-pill">Behavior Trees</span>
+                </div>
+
+                <div class="doc-actions">
+                    <a href="https://karuna-ketan.itch.io/shattered-charms-through-the-veil" target="_blank" rel="noopener noreferrer" class="btn-solid">Play on itch.io ↗</a>
+                    <a href="https://youtu.be/eLuUngO_4hQ" target="_blank" rel="noopener noreferrer" class="btn-outline">Watch Gameplay Walkthrough ↗</a>
+                    <a href="assets/RPG/SCTTV_GDD.pdf" target="_blank" class="doc-pill">GDD (PDF) ↗</a>
+                    <a href="assets/RPG/SCTTV_LDD.pdf" target="_blank" class="doc-pill">LDD (PDF) ↗</a>
+                    <a href="assets/RPG/SCTTV - Datas.pdf" target="_blank" class="doc-pill">Balancing Sheet (PDF) ↗</a>
+                </div>
+
+                <div class="highlights-box">
+                    <h2 class="highlights-title">★ Key Game Design Highlights</h2>
+                    <ul class="highlights-list">
+                        <li>Tuned a <strong>20 to 30 minute Hub-and-Spoke RPG economy</strong> where players farm Jewels to afford two Shrine purifications (80 &amp; 130 Jewels) before breaking the boss barrier.</li>
+                        <li>Designed the <strong>Dual-Slot Charm Fusion system</strong> (4 base Charms + 2 Fused Charms) to create clear risk-reward trade-offs between loot greed and damage reduction.</li>
+                        <li>Paced combat around <strong>non-regenerating HP &amp; Mana</strong> paired with fast-refilling Stamina, pushing players to stay aggressive and break chests mid-fight.</li>
+                        <li>Designed <strong>Veyla's multi-phase Boss encounter</strong> with an interruptible 5-second heal window that rewards timely player pressure.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- ZONE 1: GAME DESIGN & ENCOUNTER PACING                    -->
+            <!-- ========================================================= -->
+            <div class="zone-divider">
+                <span class="zone-tag">Game Design // Systems, Economy &amp; Pacing</span>
+                <h2 class="zone-heading">Game Design &amp; Combat Systems</h2>
+            </div>
+
+            <!-- 01. OVERVIEW & PILLARS -->
+            <section id="overview" class="content-section">
+                <h2 class="block-title">01. Overview &amp; Design Pillars</h2>
+                <p class="copy-text">
+                    Weeks after an asteroid event called <strong>The Shattering</strong>, creatures from a corrupted dimension tear through a quiet farming village and abduct the protagonist's sister. Armed with only a rusted family blade, you explore corrupted spokes, fuse forbidden Charms, and purify your sword at ancient Shrines to face Veyla at the Impact Crater.
+                </p>
+
+                <div class="video-embed">
+                    <iframe src="https://www.youtube.com/embed/eLuUngO_4hQ" title="Shattered Charms: Through The Veil Full Gameplay Walkthrough" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+
+                <div class="pillar-grid">
+                    <div class="pillar-card">
+                        <h4>Two-Slot Loadout Trade-Offs</h4>
+                        <p>Only two Charm slots exist (one Normal, one Fused). You can't equip everything at once, so you have to choose between farming Jewels, tanking hits, or burst damage.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>Shrine-Gated Progression</h4>
+                        <p>A dull Level 0 sword won't scratch the final boss. You need to scavenge Jewels to fund two Shrine rituals before the crater barrier opens.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>No Minimap Clutter</h4>
+                        <p>Instead of floating quest markers, inner monologue ("Self-Talk"), short NPC hints, and warm-vs-cold lighting pull players naturally toward objectives.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>Enemies That Teach Mechanics</h4>
+                        <p>Fights scale from basic swarmers to dodge-check Warriors, self-healing Elites, and a boss that teleports away to heal if you give her breathing room.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 02. COMBAT & CORE LOOP -->
+            <section id="combat-loop" class="content-section">
+                <h2 class="block-title">02. Combat &amp; Core Gameplay Loop</h2>
+                <p class="copy-text">
+                    Combat centers on a snappy <strong>3-hit melee combo</strong> (<code>5.0</code> base damage per hit via a <code>25-unit</code> blade trace), a directional <strong>Dodge Roll</strong> with <code>0.1s</code> of invulnerability frames, and Middle-Mouse <strong>Target Lock-On</strong>.
+                </p>
+                <p class="copy-text">
+                    Neither <strong>HP (100)</strong> nor <strong>Mana (100)</strong> regenerates on its own, so you have to stay aggressive and break chests for physical drops. <strong>Stamina (100)</strong> drains at <code>5.0/sec</code> while sprinting (<code>480 cm/s</code> vs. <code>400 cm/s</code> walk) and refills at <code>25.0/sec</code> when pacing swings.
+                </p>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/RPG/GIF_Vids/Combat_Loop.gif" alt="Shattered Charms: Through The Veil Melee Combo and Dodge">
+                        <div class="media-caption"><strong>Melee &amp; Dodge Loop:</strong> 3-hit combos paired with timed lateral rolls against Veil Echoes.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/Images/GameplayLoop.png" alt="Shattered Charms: Through The Veil Core Game Loop">
+                        <div class="media-caption"><strong>Core Loop:</strong> Clear corrupted spokes, manage finite HP and Mana, farm Jewels, and fuse stronger Charms.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 03. DUAL-SLOT CHARM SYSTEM -->
+            <section id="charm-system" class="content-section">
+                <h2 class="block-title">03. Dual-Slot Charm Fusion System</h2>
+                <p class="copy-text">
+                    Instead of a bloated skill tree, progression runs on <strong>4 base Charms</strong> (2 Passive, 2 Active) equipped in a drag-and-drop menu (<code>[Tab]</code>). Collecting matching Passive + Active pairs unlocks <strong>2 Fused Charms</strong> for the dedicated Fused Slot.
+                </p>
+
+                <!-- MINDMAP / FUSION INFOGRAPHIC -->
+                <div class="infographic-card">
+                    <span class="infographic-label">Infographic // Charm Fusion &amp; Shrine Gate Progression Mindmap</span>
+                    <svg viewBox="0 0 820 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="arrow-scttv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Column 1: Base Charms -->
+                        <rect x="15" y="18" width="210" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="120" y="38" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">Shatter Pulse (Passive)</text>
+                        <text x="120" y="54" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10.5">+75% Jewel &amp; Loot Drops</text>
+
+                        <rect x="15" y="76" width="210" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="120" y="96" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">Veil Burst (Active • 10 Mana)</text>
+                        <text x="120" y="112" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10.5">300-unit AoE Shockwave (20 Dmg)</text>
+
+                        <rect x="15" y="142" width="210" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="120" y="162" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">Veil Harmony (Passive)</text>
+                        <text x="120" y="178" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10.5">65% Incoming Damage Reduction</text>
+
+                        <rect x="15" y="200" width="210" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="120" y="220" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">Shatter Strike (Active • 15 Mana)</text>
+                        <text x="120" y="236" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10.5">+50% Next Melee Hit (15s)</text>
+
+                        <!-- Connectors to Fused -->
+                        <path d="M 225 41 L 265 41 L 265 70 L 295 70" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow-scttv)"/>
+                        <path d="M 225 99 L 265 99 L 265 70" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+
+                        <path d="M 225 165 L 265 165 L 265 194 L 295 194" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow-scttv)"/>
+                        <path d="M 225 223 L 265 223 L 265 194" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+
+                        <!-- Column 2: Fused Charms -->
+                        <rect x="302" y="38" width="230" height="64" rx="10" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-width="2"/>
+                        <text x="417" y="60" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">FUSED SLOT // 25 MANA</text>
+                        <text x="417" y="77" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12.5" font-weight="700">Veil Shatter Burst</text>
+                        <text x="417" y="93" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10.5">1.75x Drops + 300u AoE Shockwave</text>
+
+                        <rect x="302" y="162" width="230" height="64" rx="10" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-width="2"/>
+                        <text x="417" y="184" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">FUSED SLOT // 25 MANA</text>
+                        <text x="417" y="201" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12.5" font-weight="700">Veil Shard Strike</text>
+                        <text x="417" y="217" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10.5">65% Damage Reduction + 1.5x Melee Buff</text>
+
+                        <!-- Connectors to Shrine Gates -->
+                        <path d="M 532 70 L 570 70 L 570 130 L 598 130" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arrow-scttv)"/>
+                        <path d="M 532 194 L 570 194 L 570 130" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+
+                        <!-- Column 3: Shrine Progression Gates -->
+                        <rect x="605" y="45" width="200" height="72" rx="10" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="705" y="67" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">SHRINE GATE 01 (80 JEWELS)</text>
+                        <text x="705" y="85" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">Sword Upgrade Lv. 1</text>
+                        <text x="705" y="102" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10.5">Unlocks Fused Charm Resonance</text>
+
+                        <rect x="605" y="143" width="200" height="72" rx="10" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="705" y="165" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">SHRINE GATE 02 (130 JEWELS)</text>
+                        <text x="705" y="183" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">Sword Upgrade Lv. 2</text>
+                        <text x="705" y="200" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10.5">Breaks Veyla's Boss Arena Barrier</text>
+                    </svg>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Charm Name</th>
+                                <th>Slot</th>
+                                <th>Effect &amp; Multiplier</th>
+                                <th>Unlock Source</th>
+                                <th>Mana</th>
+                                <th>Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Veil Harmony</strong></td>
+                                <td><span class="slot-pill">Passive</span></td>
+                                <td>Sets <code>DamageReductionMultiplier</code> to <strong>0.35</strong> (65% damage reduction)</td>
+                                <td>Priest Temple Quest</td>
+                                <td>0</td>
+                                <td>Passive</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Shatter Pulse</strong></td>
+                                <td><span class="slot-pill">Passive</span></td>
+                                <td>Sets <code>ResourceDropRateMultiplier</code> to <strong>1.75</strong> (+75% Jewel &amp; loot drops)</td>
+                                <td>Farmer Ambush Clear</td>
+                                <td>0</td>
+                                <td>Passive</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Veil Burst</strong></td>
+                                <td><span class="slot-pill">Active</span></td>
+                                <td>Fires a <strong>300-unit</strong> AoE shockwave dealing <strong>20.0</strong> base damage</td>
+                                <td>Temple Guardian Gift</td>
+                                <td>10</td>
+                                <td>Instant</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Shatter Strike</strong></td>
+                                <td><span class="slot-pill">Active</span></td>
+                                <td>Sets <code>bNextMeleeIsBuffed = true</code> (+50% damage on next swing)</td>
+                                <td>Arena Guardian Trial</td>
+                                <td>15</td>
+                                <td>15s</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Veil Shatter Burst</strong></td>
+                                <td><span class="slot-pill">Fused</span></td>
+                                <td><strong>1.75x Drop Rate</strong> + <strong>300-unit / 20.0 dmg</strong> AoE shockwave</td>
+                                <td>Own Pulse + Burst</td>
+                                <td>25</td>
+                                <td>Instant</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Veil Shard Strike</strong></td>
+                                <td><span class="slot-pill">Fused</span></td>
+                                <td><strong>65% Damage Reduction</strong> + <strong>+50% next melee</strong> damage buff</td>
+                                <td>Own Harmony + Strike</td>
+                                <td>25</td>
+                                <td>15s</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/RPG/GIF_Vids/Charm_UI.gif" alt="Drag and Drop Charm Equipping and Active Power Execution">
+                        <div class="media-caption"><strong>Live Loadout Swapping:</strong> Dragging charms into Normal and Fused slots updates multipliers right away.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/Images/8.jpg" alt="In-Game Charms Menu UI Layout">
+                        <div class="media-caption"><strong>Charms Menu UI:</strong> Left slots show active Normal and Fused loadouts; right grid holds unlocked shards.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 04. ECONOMY & SHRINE GATES -->
+            <section id="economy-gates" class="content-section">
+                <h2 class="block-title">04. Economy &amp; Shrine Purification Gates</h2>
+                <p class="copy-text">
+                    Enemies drop <code>3</code> to <code>20</code> Jewels depending on tier, giving players a clear reason to equip <em>Shatter Pulse</em> and explore optional spokes before facing the final boss:
+                </p>
+                <ul class="clean-list">
+                    <li><strong>First Shrine Ritual (80 Jewels):</strong> At the Priest Temple Shrine. Upgrades <code>SwordUpgradeLevel</code> to <strong>1</strong> and unlocks Fused Charm powers.</li>
+                    <li><strong>Second Shrine Ritual (130 Jewels):</strong> At the Hidden Cave Shrine. Upgrades <code>SwordUpgradeLevel</code> to <strong>2</strong>, igniting the blade and opening the Boss Barrier at the Impact Crater.</li>
+                </ul>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/RPG/GIF_Vids/Sword_Upgrade.gif" alt="Shrine Purification Ritual Upgrading the Sword">
+                        <div class="media-caption"><strong>Shrine Purification:</strong> Spending Jewels upgrades the sword tier and unlocks boss progression.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/Images/Sword.png" alt="Purified Heirloom Sword Model">
+                        <div class="media-caption"><strong>Blade Progression:</strong> Each upgrade swaps the sword's shader and particle trail so power jumps feel clear.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 05. ENEMY & BOSS DESIGN -->
+            <section id="enemy-boss-design" class="content-section">
+                <h2 class="block-title">05. Enemy Escalation &amp; Boss Design</h2>
+                <p class="copy-text">
+                    All enemies share a <code>3000-unit</code> Sight Radius and <code>90°</code> vision cone while introducing a clear combat check. <strong>Level 3 Elites</strong> even self-heal, quietly teaching the player how to interrupt healing before they face Veyla.
+                </p>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Archetype</th>
+                                <th>Max HP</th>
+                                <th>Speed</th>
+                                <th>Melee</th>
+                                <th>Ranged</th>
+                                <th>Jewel / Heal / Mana</th>
+                                <th>Combat Role</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Pawn 1 (Varmint)</strong></td>
+                                <td>14.5</td>
+                                <td>375 cm/s</td>
+                                <td>7.5</td>
+                                <td>-</td>
+                                <td>5 / 15 / 0</td>
+                                <td>Fast swarmer teaching basic 3-hit spacing</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Pawn 2 (Warrior)</strong></td>
+                                <td>18.5 - 56</td>
+                                <td>375 cm/s</td>
+                                <td>3.5 - 11</td>
+                                <td>-</td>
+                                <td>3 / 10-20 / 10-15</td>
+                                <td>Armored bruiser punishing button-mashing; teaches Dodge</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Pawn 3 (Elite)</strong></td>
+                                <td>69</td>
+                                <td>425 cm/s</td>
+                                <td>16</td>
+                                <td>-</td>
+                                <td>20 / 20 / 20</td>
+                                <td>Spoke mini-boss; foreshadows Boss healing</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Veyla (Final Boss)</strong></td>
+                                <td>100</td>
+                                <td>500 cm/s</td>
+                                <td>16</td>
+                                <td>30</td>
+                                <td>500 / 100 / 100</td>
+                                <td>Multi-phase duel testing Dodge, Melee, and Fused Charms</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="callout-box">
+                    <strong>Veyla's Heal-Interrupt Rule:</strong> Up close, Veyla chains sword combos; at range, she fires <code>30-damage</code> Cosmic Rays. Below <strong>60 HP</strong>, she spends <code>20 Mana</code> to teleport across the arena and channel a 5-second heal. If you dash in and hit her mid-channel, her health locks right where it was when interrupted.
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/RPG/GIF_Vids/Boss_AI.gif" alt="Veyla Boss AI Melee and Ranged Combat">
+                        <div class="media-caption"><strong>Veyla Arena Fight:</strong> Switching between close sword combos and long-range Cosmic Rays.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/Images/15.png" alt="Veyla Casting Ranged Void Projectile">
+                        <div class="media-caption"><strong>Telegraphed Ranged Pressure:</strong> High-contrast projectiles force timed lateral dodges across the crater.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 06. HUB-AND-SPOKE ENCOUNTER PACING -->
+            <section id="encounter-pacing" class="content-section">
+                <h2 class="block-title">06. Hub-and-Spoke Encounter Pacing</h2>
+                <p class="copy-text">
+                    The 20 to 30 minute slice flows as a <strong>Hub-and-Spoke valley</strong> that alternates combat spikes with safe breathing room:
+                </p>
+                <ul class="clean-list">
+                    <li><strong>Forgotten Woods (Onboarding):</strong> Starts in your burned home. A fallen log teaches jump, a <em>Fake Shrine</em> decoy hides a nearby Jewel chest, and a lone Varmint introduces sword timing.</li>
+                    <li><strong>The Market (Safe Hub):</strong> Warm orange lighting and fortified walls give players relief, vendor context, and branching Town Elder dialogue.</li>
+                    <li><strong>Priest Temple, Cursed Cave &amp; Blighted Farm (Spokes):</strong> Cold purple and yellow lighting signal Veil corruption. Players tackle spokes in any order to collect Charms and Jewels.</li>
+                    <li><strong>The Impact Crater (Boss Arena):</strong> Wide, open snowy basin so Veyla's teleports and Cosmic Rays stay readable from anywhere.</li>
+                </ul>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/RPG/Images/LD.png" alt="Top-Down Hub-and-Spoke Encounter Map">
+                        <div class="media-caption"><strong>Top-Down Flow:</strong> Enemy tiers, Shrine gates, and spoke loops branching off the central Market hub.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/GIF_Vids/Level_Transition.gif" alt="Transition Between Market and Corrupted Zones">
+                        <div class="media-caption"><strong>Lighting Contrast:</strong> Shifting from warm hub lanterns to cold Veil fog signals danger without HUD popups.</div>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="media-frame">
+                        <img src="assets/RPG/Images/6.png" alt="Market Hub NPC Branching Dialogue">
+                        <div class="media-caption">Market Hub NPC branching dialogue.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/Images/10.png" alt="Underground Shrine Focal Lighting">
+                        <div class="media-caption">Underground Shrine focal lighting.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/Images/13.png" alt="Impact Crater Boss Arena Gate">
+                        <div class="media-caption">Impact Crater boss barrier gate.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- ZONE 2: TECHNICAL DESIGN                                  -->
+            <!-- ========================================================= -->
+            
+            <div class="project-pagination">
+                <a href="tms-gd.html" class="doc-pill">← Previous: AOA: Space Scrap Smugglers</a>
+                <a href="eof-gd.html" class="btn-solid">Next: Eclipse of Fear →</a>
+            </div>
+        </main>
+
+        <!-- RIGHT-SIDE FLOATING TABLE OF CONTENTS -->
+        <aside class="right-sidebar" aria-label="Page Contents">
+            <h2 class="toc-heading" title="Scroll to top">Contents</h2>
+            <ul class="toc-list">
+                <li class="toc-item"><a href="#overview" class="toc-link">01. Overview &amp; Pillars</a></li>
+                <li class="toc-item"><a href="#combat-loop" class="toc-link">02. Combat &amp; Core Loop</a></li>
+                <li class="toc-item"><a href="#charm-system" class="toc-link">03. Dual-Slot Charm System</a></li>
+                <li class="toc-item"><a href="#economy-gates" class="toc-link">04. Economy &amp; Shrine Gates</a></li>
+                <li class="toc-item"><a href="#enemy-boss-design" class="toc-link">05. Enemy &amp; Boss Design</a></li>
+                <li class="toc-item"><a href="#encounter-pacing" class="toc-link">06. Hub-and-Spoke Pacing</a></li>
+            </ul>
+            <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 0.45rem;">
+                <a href="scttv-td.html" class="toc-link" style="color: var(--accent); font-weight: 700; border-left-color: var(--accent); background: var(--accent-soft);">Technical Design View →</a>
+                <a href="game-design.html" class="toc-link">← All Game Design</a>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="mailto:gamesbykarunaket@gmail.com">Email</a>
+            <a href="https://www.linkedin.com/in/karunaket/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://karuna-ketan.itch.io/" target="_blank" rel="noopener noreferrer">itch.io</a>
+        </div>
+        <p class="footer-copy">© 2026 Karuna Ketan.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        (function () {
+            const slider = document.getElementById('scttv-hero-slider');
+            if (!slider) return;
+
+            const slides = Array.from(slider.querySelectorAll('.hero-slide'));
+            const dots = Array.from(slider.querySelectorAll('.slider-dot'));
+            const prevBtn = slider.querySelector('.prev-slide');
+            const nextBtn = slider.querySelector('.next-slide');
+
+            function syncDots(activeIdx) {
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active-dot', i === activeIdx);
+                });
+            }
+
+            function goToSlide(index) {
+                const target = (index + slides.length) % slides.length;
+                slides.forEach((slide, i) => {
+                    slide.classList.toggle('active-slide', i === target);
+                });
+                syncDots(target);
+            }
+
+            function getCurrentIndex() {
+                const idx = slides.findIndex(s => s.classList.contains('active-slide'));
+                return idx >= 0 ? idx : 0;
+            }
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    goToSlide(getCurrentIndex() - 1);
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    goToSlide(getCurrentIndex() + 1);
+                });
+            }
+
+            dots.forEach((dot, i) => {
+                dot.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    goToSlide(i);
+                });
+            });
+
+            // Keep dots synced even when script.js auto-advances slides
+            const observer = new MutationObserver(() => {
+                syncDots(getCurrentIndex());
+            });
+            slides.forEach(slide => {
+                observer.observe(slide, { attributes: true, attributeFilter: ['class'] });
+            });
+        })();
+    </script>
+</body>
+</html>

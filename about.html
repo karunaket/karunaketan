@@ -3,220 +3,337 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Experience, skills, and education of Karuna Ketan, Game Designer and Technical Game Designer.">
+    <meta name="description" content="About Karuna Ketan, Game Designer and Technical Game Designer.">
     <title>About | Karuna Ketan</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D45B3E'/%3E%3Cpath d='M21 24h22a9 9 0 0 1 8.8 10.9l-2.1 9.5a5.5 5.5 0 0 1-9.4 2.6L36 42.5h-8l-4.3 4.5a5.5 5.5 0 0 1-9.4-2.6l-2.1-9.5A9 9 0 0 1 21 24z' fill='%23FAF9F5'/%3E%3Crect x='20' y='30' width='2.5' height='7' rx='1' fill='%23D45B3E'/%3E%3Crect x='17.75' y='32.25' width='7' height='2.5' rx='1' fill='%23D45B3E'/%3E%3Ccircle cx='42' cy='31.5' r='1.7' fill='%23D45B3E'/%3E%3Ccircle cx='45.5' cy='35' r='1.7' fill='%23D45B3E'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
     <style>
-        .about-intro {
+        html, body, main {
+            overflow-x: clip !important;
+        }
+
+        .minimal-header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .about-layout {
             max-width: 1220px;
-            margin: 3.5rem auto 2.5rem auto;
+            margin: 2.5rem auto 5rem auto;
             padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 3rem;
+            align-items: start;
         }
 
-        .about-title {
-            font-family: var(--font-display);
-            font-size: clamp(2.15rem, 4.5vw, 3.2rem);
-            font-weight: 700;
-            line-height: 1.08;
-            letter-spacing: -0.5px;
-            margin: 0.25rem 0 1rem 0;
-            color: var(--text-main);
-        }
-
-        .about-lead {
-            font-size: 1.03rem;
-            color: var(--text-muted);
-            max-width: 800px;
-            line-height: 1.75;
-            margin: 0 0 1.65rem 0;
-        }
-
-        .about-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.85rem;
-            align-items: center;
-        }
-
-        .social-pill {
-            font-family: var(--font-display);
-            font-size: 0.88rem;
-            font-weight: 600;
-            color: var(--text-main);
-            padding: 0.7rem 1.35rem;
-            border: 1px solid var(--border-light);
+        /* --- LEFT STICKY PROFILE CARD --- */
+        .profile-card {
+            position: sticky;
+            top: 90px;
             background: var(--bg-surface);
-            border-radius: 50px;
-            transition: all 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 1.75rem 1.45rem;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
         }
 
-        .social-pill:hover {
+        .profile-avatar {
+            width: 145px;
+            height: 145px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 1rem auto;
+            border: 4px solid var(--bg-page);
+            box-shadow: var(--shadow-md);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-name {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.25rem 0;
+            line-height: 1.15;
+        }
+
+        .profile-role {
+            font-size: 0.88rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin: 0 0 1.25rem 0;
+            line-height: 1.45;
+        }
+
+        .profile-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .profile-links a {
+            width: 100%;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.84rem;
+            padding: 0.62rem 1rem;
+        }
+
+        .profile-email {
+            word-break: break-word;
+            font-size: 0.8rem !important;
+        }
+
+        .profile-shortcuts {
+            margin-top: 1.15rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-light);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.45rem;
+        }
+
+        .mini-shortcut {
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--bg-page);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 0.45rem 0.5rem;
+            transition: all 0.18s ease;
+        }
+
+        .mini-shortcut:hover {
             border-color: var(--accent);
             color: var(--accent);
         }
 
-        /* --- TIMELINE --- */
-        .timeline-list {
-            position: relative;
-            padding-left: 1.65rem;
-            border-left: 2px solid var(--border-light);
-            margin-top: 1.4rem;
+        /* --- RIGHT STORY COLUMN --- */
+        .story-column {
+            min-width: 0;
         }
 
-        .timeline-item {
-            position: relative;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            padding: 1.5rem 1.65rem;
-            margin-bottom: 1.45rem;
-            box-shadow: var(--shadow-sm);
+        .story-header {
+            margin-bottom: 2rem;
         }
 
-        .timeline-item::before {
-            content: '';
-            position: absolute;
-            left: -2.12rem;
-            top: 1.7rem;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--accent);
-            border: 3px solid var(--bg-page);
-        }
-
-        .timeline-top {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 0.5rem 1rem;
-            margin-bottom: 0.35rem;
-        }
-
-        .timeline-role {
+        .story-title {
             font-family: var(--font-display);
-            font-size: 1.25rem;
+            font-size: clamp(1.9rem, 3.8vw, 2.75rem);
             font-weight: 700;
+            line-height: 1.12;
+            letter-spacing: -0.5px;
+            margin: 0.25rem 0 0.75rem 0;
             color: var(--text-main);
-            margin: 0;
         }
 
-        .timeline-date {
-            font-family: var(--font-display);
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--accent);
-            background: var(--accent-soft);
-            border: 1px solid var(--accent-border);
-            padding: 0.22rem 0.7rem;
-            border-radius: 999px;
-        }
-
-        .timeline-company {
-            font-weight: 600;
-            font-size: 0.95rem;
-            color: var(--text-main);
-            display: block;
-            margin-bottom: 0.75rem;
-        }
-
-        .timeline-bullets {
-            margin: 0;
-            padding-left: 1.2rem;
+        .story-lead {
+            font-size: 1.02rem;
             color: var(--text-muted);
-            font-size: 0.93rem;
-            line-height: 1.68;
+            line-height: 1.72;
+            margin: 0;
         }
 
-        .timeline-bullets li {
-            margin-bottom: 0.45rem;
-        }
-
-        .timeline-bullets li:last-child {
-            margin-bottom: 0;
-        }
-
-        .timeline-bullets strong {
+        .about-specialty {
+            font-size: 0.96rem;
             color: var(--text-main);
+            margin: 1rem 0 0 0;
+            padding-left: 0.95rem;
+            border-left: 3px solid var(--accent);
+            line-height: 1.65;
         }
 
-        /* --- SKILLS & TOOLS GRID --- */
-        .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
-            gap: 0.85rem;
-            margin-top: 1.25rem;
+        .about-specialty span {
+            color: var(--accent);
+            font-weight: 600;
         }
 
-        .skill-chip {
+        .about-quick-jump {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.55rem 0.8rem;
+            margin-bottom: 1.75rem;
             background: var(--bg-surface);
             border: 1px solid var(--border-light);
             border-radius: 10px;
-            padding: 0.92rem 1.1rem;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .about-quick-jump::-webkit-scrollbar {
+            display: none;
+        }
+        .about-quick-jump .aqj-label {
             font-family: var(--font-display);
-            font-size: 0.92rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            margin-right: 0.15rem;
+        }
+        .about-quick-jump a {
+            font-family: var(--font-display);
+            font-size: 0.78rem;
             font-weight: 600;
             color: var(--text-main);
-            text-align: center;
-            box-shadow: var(--shadow-sm);
-            transition: border-color 0.2s ease, transform 0.2s ease;
+            background: var(--bg-page);
+            border: 1px solid var(--border-light);
+            border-radius: 999px;
+            padding: 0.32rem 0.75rem;
+            flex-shrink: 0;
+            white-space: nowrap;
+            transition: border-color 0.18s ease, color 0.18s ease;
         }
-
-        .skill-chip:hover {
+        .about-quick-jump a:hover {
             border-color: var(--accent);
-            transform: translateY(-2px);
+            color: var(--accent);
         }
 
-        /* --- PROCESS CARDS --- */
-        .process-grid {
+        .story-section {
+            margin-bottom: 2.35rem;
+            scroll-margin-top: 90px;
+        }
+
+        .story-section h2 {
+            font-family: var(--font-display);
+            font-size: 1.38rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.8rem 0;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .story-section p {
+            font-size: 0.97rem;
+            color: var(--text-muted);
+            line-height: 1.76;
+            margin: 0 0 1rem 0;
+        }
+
+        .story-section p:last-child {
+            margin-bottom: 0;
+        }
+
+        .story-section strong {
+            color: var(--text-main);
+        }
+
+        .inline-link {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .favorites-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-top: 0.9rem;
+        }
+
+        .craft-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.15rem;
-            margin-top: 1.25rem;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.95rem;
+            margin-top: 1rem;
         }
 
-        .process-card {
+        .craft-card {
             background: var(--bg-surface);
             border: 1px solid var(--border-light);
             border-radius: 12px;
-            padding: 1.4rem;
+            padding: 1.2rem 1.25rem;
             box-shadow: var(--shadow-sm);
         }
 
-        .process-icon {
-            font-size: 1.35rem;
-            display: block;
-            margin-bottom: 0.5rem;
-        }
-
-        .process-card h4 {
+        .craft-card h3 {
             font-family: var(--font-display);
-            font-size: 1.08rem;
+            font-size: 1rem;
             font-weight: 700;
             color: var(--text-main);
-            margin: 0 0 0.4rem 0;
+            margin: 0 0 0.35rem 0;
         }
 
-        .process-card p {
+        .craft-card p {
             font-size: 0.89rem;
             color: var(--text-muted);
-            margin: 0;
             line-height: 1.6;
+            margin: 0;
+        }
+
+        .interests-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        .interest-item {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 1rem 1.1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .interest-item strong {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 0.94rem;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+
+        .interest-item span {
+            font-size: 0.87rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            display: block;
+        }
+
+        @media (max-width: 960px) {
+            .about-layout {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .profile-card {
+                position: static;
+                max-width: 460px;
+                width: 100%;
+                margin: 0 auto;
+            }
         }
 
         @media (max-width: 768px) {
-            .about-intro {
-                padding: 0 1.25rem;
-                margin: 2.2rem auto 2rem auto;
+            .nav-links li:has(.header-resume-btn),
+            .header-resume-btn {
+                display: none !important;
             }
 
-            .process-grid {
+            .about-layout {
+                padding: 0 1.2rem;
+                margin: 1.75rem auto 3.5rem auto;
+            }
+
+            .craft-grid,
+            .interests-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -230,11 +347,11 @@
             <div class="nav-right">
                 <nav>
                     <ul class="nav-links" id="nav-links">
-                        <li><a href="index.html">Projects</a></li>
-                        <li><a href="process.html">Process</a></li>
+                        <li><a href="game-design.html">Game Design</a></li>
+                        <li><a href="technical-design.html">Technical Design</a></li>
                         <li><a href="documents.html">Documents</a></li>
                         <li><a href="about.html" class="active-nav">About</a></li>
-                        <li><a href="resume.html" target="_blank" class="header-resume-btn">RESUME</a></li>
+                        <li><a href="resume.html" class="header-resume-btn">RESUME</a></li>
                     </ul>
                 </nav>
                 <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Mode" title="Switch Theme">🌙</button>
@@ -248,182 +365,120 @@
     </header>
 
     <main>
-        <section class="about-intro">
-            <span class="section-label">Curriculum Vitae</span>
-            <h1 class="about-title">Background &amp; Experience</h1>
-            <p class="about-lead">
-                From a studio co-op title to shipped Android and PC releases, I turn rough notebook sketches into clear visual GDDs, balanced combat spreadsheets, and playable prototypes. With a B.E. in Computer Science and Engineering, I bridge creative systems design with hands-on technical implementation.
-            </p>
-            <div class="about-actions">
-                <a href="resume.pdf" target="_blank" class="btn-solid">Download Resume (PDF)</a>
-                <a href="documents.html" class="social-pill">Documents Archive ↗</a>
-                <a href="https://www.linkedin.com/in/karunaket/" target="_blank" rel="noopener noreferrer" class="social-pill">LinkedIn ↗</a>
-                <a href="https://karuna-ketan.itch.io/" target="_blank" rel="noopener noreferrer" class="social-pill">Itch.io ↗</a>
-            </div>
-        </section>
+        <div class="about-layout">
+            <!-- LEFT STICKY CARD -->
+            <aside class="profile-card">
+                <div class="profile-avatar">
+                    <img src="assets/profile.jpeg" alt="Karuna Ketan">
+                </div>
+                <h1 class="profile-name">Karuna Ketan</h1>
+                <p class="profile-role">Game Designer &amp; Technical Game Designer</p>
 
-        <div class="case-layout">
-            <div class="case-content">
+                <div class="profile-links">
+                    <a href="resume.html" target="_blank" rel="noopener" class="btn-solid">Game Design Resume ↗</a>
+                    <a href="resume.html?role=tech" target="_blank" rel="noopener" class="btn-solid">Technical Design Resume ↗</a>
+                    <a href="https://www.linkedin.com/in/karunaket/" target="_blank" rel="noopener noreferrer" class="btn-outline">LinkedIn ↗</a>
+                    <a href="https://karuna-ketan.itch.io/" target="_blank" rel="noopener noreferrer" class="btn-outline">Itch.io ↗</a>
+                    <a href="mailto:gamesbykarunaket@gmail.com" class="doc-pill profile-email">gamesbykarunaket@gmail.com</a>
+                </div>
 
-                <!-- 01. EXPERIENCE -->
-                <section id="experience" class="content-section">
-                    <h2 class="block-title">01. Experience</h2>
-
-                    <div class="timeline-list">
-                        <div class="timeline-item">
-                            <div class="timeline-top">
-                                <h3 class="timeline-role">Contract Game Designer</h3>
-                                <span class="timeline-date">Dec 2025 - Feb 2026</span>
-                            </div>
-                            <span class="timeline-company">FatCatPlay Game Studio</span>
-                            <ul class="timeline-bullets">
-                                <li>Authored visual GDDs, state flowcharts, and physics-based co-op mechanics for <strong>AOA: Space Scrap Smugglers</strong> across a 12+ person studio team.</li>
-                                <li>Designed core gameplay loops, risk-reward scrap hauling rules, and enemy AI patrol behaviors for <strong>MegaDrift</strong>, showcased at <strong>IGDC 2024 and 2025</strong>.</li>
-                                <li>Collaborated directly with gameplay programmers and level artists to align co-op tether physics and environmental lighting cues with player readability goals.</li>
-                            </ul>
-                        </div>
-
-                        <div class="timeline-item">
-                            <div class="timeline-top">
-                                <h3 class="timeline-role">Freelance Game Designer</h3>
-                                <span class="timeline-date">2023 - 2025</span>
-                            </div>
-                            <span class="timeline-company">Independent Projects</span>
-                            <ul class="timeline-bullets">
-                                <li>Partnered with indie developers and small teams to translate early concepts into structured GDDs, LDDs, and playable prototypes.</li>
-                                <li>Built and balanced <strong>game economies</strong>, combat DPS curves, and progression tables in Microsoft Excel to prevent mid-game pacing stalls.</li>
-                                <li>Published in-depth <strong>game deconstructions</strong> analyzing resource scarcity, encounter pacing pockets, and player psychology.</li>
-                            </ul>
-                        </div>
-
-                        <div class="timeline-item">
-                            <div class="timeline-top">
-                                <h3 class="timeline-role">President</h3>
-                                <span class="timeline-date">Jan 2024 - Sep 2025</span>
-                            </div>
-                            <span class="timeline-company">Game Development Club (College)</span>
-                            <ul class="timeline-bullets">
-                                <li>Led a student developer community of 200+ aspiring designers, programmers, and artists.</li>
-                                <li>Organized and taught 10+ hands-on workshops covering <strong>Game Design</strong>, rapid paper prototyping, and game engine fundamentals, resulting in 5 completed student games.</li>
-                            </ul>
-                        </div>
-
-                        <div class="timeline-item">
-                            <div class="timeline-top">
-                                <h3 class="timeline-role">Game Design Intern</h3>
-                                <span class="timeline-date">Jan 2024 - Jul 2024</span>
-                            </div>
-                            <span class="timeline-company">Akiyam Solutions</span>
-                            <ul class="timeline-bullets">
-                                <li>Improved design-to-production handoffs by 20% using visual flowcharts, state diagrams, and concise feature specs.</li>
-                                <li>Built level blockouts and tuned spatial spacing and sightlines to guide player navigation without extra UI prompts.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 02. CORE SKILLS -->
-                <section id="skills" class="content-section">
-                    <h2 class="block-title">02. Core Skills</h2>
-                    <div class="skills-grid">
-                        <div class="skill-chip">Game &amp; Systems Design</div>
-                        <div class="skill-chip">Technical Design</div>
-                        <div class="skill-chip">Level Design &amp; Pacing</div>
-                        <div class="skill-chip">Player Psychology</div>
-                        <div class="skill-chip">Combat &amp; Enemy AI</div>
-                        <div class="skill-chip">Economy &amp; Math Balancing</div>
-                        <div class="skill-chip">Rapid Prototyping</div>
-                        <div class="skill-chip">Documentation (GDD / LDD)</div>
-                    </div>
-                </section>
-
-                <!-- 03. TOOLS -->
-                <section id="tools" class="content-section">
-                    <h2 class="block-title">03. Tools &amp; Workflow</h2>
-                    <div class="skills-grid">
-                        <div class="skill-chip">Unreal Engine 5 (Blueprints)</div>
-                        <div class="skill-chip">Behavior Trees &amp; Blackboard</div>
-                        <div class="skill-chip">Unity</div>
-                        <div class="skill-chip">Microsoft Excel</div>
-                        <div class="skill-chip">Git / Diversion</div>
-                        <div class="skill-chip">Miro / Figma / Notion</div>
-                    </div>
-                </section>
-
-                <!-- 04. MY PROCESS -->
-                <section id="process" class="content-section">
-                    <h2 class="block-title">04. How I Work</h2>
-                    <div class="process-grid">
-                        <div class="process-card">
-                            <span class="process-icon">🔍</span>
-                            <h4>Research</h4>
-                            <p>Breaking down reference titles to understand what makes their core loops, combat feel, and pacing click.</p>
-                        </div>
-                        <div class="process-card">
-                            <span class="process-icon">📝</span>
-                            <h4>Design Pillars</h4>
-                            <p>Setting clear experience goals early so every mechanic, UI element, and enemy role supports the core vision.</p>
-                        </div>
-                        <div class="process-card">
-                            <span class="process-icon">💡</span>
-                            <h4>Paper Ideation</h4>
-                            <p>Sketching level maps, state trees, and progression curves on paper first to validate ideas before opening the engine.</p>
-                        </div>
-                        <div class="process-card">
-                            <span class="process-icon">📖</span>
-                            <h4>Visual Docs</h4>
-                            <p>Writing concise, diagram-driven GDDs and data sheets that programmers and artists can implement directly.</p>
-                        </div>
-                        <div class="process-card">
-                            <span class="process-icon">⚙️</span>
-                            <h4>Rapid Prototype</h4>
-                            <p>Building playable mechanics and AI behaviors in engine to test controls, pacing, and game feel fast.</p>
-                        </div>
-                        <div class="process-card">
-                            <span class="process-icon">📊</span>
-                            <h4>Playtest &amp; Tune</h4>
-                            <p>Observing blind playtests and refining difficulty curves, pacing pockets, and timings based on real player behavior.</p>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 05. EDUCATION -->
-                <section id="education" class="content-section" style="margin-bottom: 0;">
-                    <h2 class="block-title">05. Education</h2>
-                    <div class="timeline-list" style="margin-bottom: 0;">
-                        <div class="timeline-item">
-                            <div class="timeline-top">
-                                <h3 class="timeline-role">KPR Institute of Engineering and Technology</h3>
-                                <span class="timeline-date">Nov 2022 - Apr 2026</span>
-                            </div>
-                            <span class="timeline-company" style="margin-bottom: 0;">Computer Science and Engineering</span>
-                            <p style="font-size: 0.92rem; color: var(--text-muted); margin: 0;">Tamil Nadu, India</p>
-                        </div>
-
-                        <div class="timeline-item" style="margin-bottom: 0;">
-                            <div class="timeline-top">
-                                <h3 class="timeline-role">Arniko College</h3>
-                                <span class="timeline-date">Jul 2020 - Jul 2022</span>
-                            </div>
-                            <span class="timeline-company" style="margin-bottom: 0;">High School, Computer Science</span>
-                                                        <p style="font-size: 0.92rem; color: var(--text-muted); margin: 0;">Biratnagar, Nepal</p>
-                        </div>
-                    </div>
-                </section>
-
-            </div>
-
-            <!-- RIGHT-SIDE FLOATING TABLE OF CONTENTS -->
-            <aside class="right-sidebar" aria-label="Page Contents">
-                <h2 class="toc-heading" title="Scroll to top">Contents</h2>
-                <ul class="toc-list">
-                    <li class="toc-item"><a href="#experience" class="toc-link">01. Experience</a></li>
-                    <li class="toc-item"><a href="#skills" class="toc-link">02. Core Skills</a></li>
-                    <li class="toc-item"><a href="#tools" class="toc-link">03. Tools &amp; Workflow</a></li>
-                    <li class="toc-item"><a href="#process" class="toc-link">04. How I Work</a></li>
-                    <li class="toc-item"><a href="#education" class="toc-link">05. Education</a></li>
-                </ul>
+                <div class="profile-shortcuts">
+                    <a href="game-design.html" class="mini-shortcut">Game Design</a>
+                    <a href="technical-design.html" class="mini-shortcut">Technical Design</a>
+                </div>
             </aside>
+
+            <!-- RIGHT CONVERSATIONAL STORY -->
+            <div class="story-column">
+                <div class="story-header">
+                    <span class="section-label">Game Designer &amp; Technical Game Designer</span>
+                    <h2 class="story-title">Hello, I'm Karuna Ketan.</h2>
+                    <p class="story-lead">
+                        From a studio co-op game to shipped mobile and PC releases, I turn rough notebook sketches into clear Game Design Documents, balanced combat math, and playable prototypes. Blending <strong>Game Design</strong> and <strong>Technical Design</strong> with <strong>Player Psychology</strong>, I build tight gameplay loops, fair fights, and clean level layouts that create tense, rewarding player experiences.
+                    </p>
+                    <p class="about-specialty">
+                        Focused on <span>gameplay mechanics, combat &amp; enemy AI, game economy, and level design &amp; pacing</span>.
+                    </p>
+                </div>
+
+                <nav class="about-quick-jump" aria-label="About page shortcuts">
+                    <span class="aqj-label">Jump to:</span>
+                    <a href="#story">How I Got Into This</a>
+                    <a href="#prototypes">Notebooks to Prototypes</a>
+                    <a href="#craft">How I Approach Craft</a>
+                    <a href="#outside">Outside the Engine</a>
+                </nav>
+
+                <section id="story" class="story-section">
+                    <h2>How I Got Into This</h2>
+                    <p>
+                        My first real PC obsession was <strong>GTA: Vice City</strong>, spawning an F1 car with cheat codes just to drive around, followed by <strong>San Andreas</strong>, <strong>GTA 3</strong>, and playing <strong>PUBG Mobile</strong> with friends. Even back then I kept asking "what if" questions. If you dropped Spider-Man into GTA, you couldn't just swap the character. The jump height, the city scale, and the entire level design would have to change around him.
+                    </p>
+                    <p>
+                        That curiosity really clicked when I played <strong>Elden Ring</strong> and caught myself stopping mid-session just to wonder how the world was guiding me to the right place without me noticing. The same thing happened with the story and turn-based combat in <strong>Clair Obscur: Expedition 33</strong>, the architecture and music in <strong>Control</strong>, the movement in <strong>Titanfall 2</strong>, and <strong>The Witcher 3: Wild Hunt</strong>. Breaking down why those moments worked is what pulled me into game design.
+                    </p>
+                </section>
+
+                <section id="prototypes" class="story-section">
+                    <h2>From Notebooks to Playable Prototypes</h2>
+                    <p>
+                        My first ideas lived in messy spiral notebooks full of rough level maps, enemy notes, and economy tables. While doing my Computer Science and Engineering degree, I started building those same ideas directly inside game engines.
+                    </p>
+                    <p>
+                        Knowing how code and scripting actually work under the hood made me a much better designer. Instead of handing off a wish list and hoping it feels good later, I build the prototype myself using Data Tables, clean interfaces, and Behavior Trees. That mix helped me contribute directly to a 12+ person studio team at <strong>FatCatPlay</strong> and ship my solo 3D platformer <strong>JumpRift</strong> live on the Google Play Store.
+                    </p>
+                </section>
+
+                <section id="craft" class="story-section">
+                    <h2>How I Approach Craft</h2>
+                    <p>
+                        Whether I am working on a studio co-op game or a solo prototype, I try to stick to four simple habits:
+                    </p>
+                    <div class="craft-grid">
+                        <div class="craft-card">
+                            <h3>Sketch on Paper First</h3>
+                            <p>Drawing maps, loops, and math on paper makes it cheap to throw away bad ideas before touching the engine.</p>
+                        </div>
+                        <div class="craft-card">
+                            <h3>Let the World Teach</h3>
+                            <p>A clear crosshair color, a sound cue, or good lighting sticks with players way better than a wall of tutorial text.</p>
+                        </div>
+                        <div class="craft-card">
+                            <h3>Keep Tuning Fast</h3>
+                            <p>Clean Data Tables and decoupled systems mean you can tweak numbers in seconds during a playtest without breaking things.</p>
+                        </div>
+                        <div class="craft-card">
+                            <h3>Watch Real Playtests</h3>
+                            <p>Watching someone play without hints always shows where a sightline, jump, or boss tell needs another pass.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="outside" class="story-section" style="margin-bottom: 0;">
+                    <h2>Outside the Engine</h2>
+                    <p>
+                        When I'm not in a game engine or Excel, I still spend most of my free time around mood, pacing, and good stories:
+                    </p>
+                    <div class="interests-grid">
+                        <div class="interest-item">
+                            <strong>Atmospheric Films</strong>
+                            <span>I love movies that take their time with lighting, framing, and quiet tension before anything loud happens.</span>
+                        </div>
+                        <div class="interest-item">
+                            <strong>Game &amp; Movie Soundtracks</strong>
+                            <span>I pay close attention to how music and subtle audio cues carry the mood of a scene or a boss phase.</span>
+                        </div>
+                        <div class="interest-item">
+                            <strong>Paper Sketching</strong>
+                            <span>I still keep a pen and notebook around for quick level thumbnails, UI flows, and rough mechanic doodles.</span>
+                        </div>
+                        <div class="interest-item">
+                            <strong>Story-Driven Games</strong>
+                            <span>Games where the story, worldbuilding, and mechanics all push each other forward.</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
         </div>
     </main>
 

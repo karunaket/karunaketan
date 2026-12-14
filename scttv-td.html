@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Shattered Charms: Through The Veil - Action RPG prototype by Karuna Ketan featuring a Dual-Slot Charm Fusion system, Jewel-gated weapon purification, and a Behavior Tree boss encounter in Unreal Engine 5.">
+    <title>Shattered Charms | Technical Design | Karuna Ketan</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D45B3E'/%3E%3Cpath d='M21 24h22a9 9 0 0 1 8.8 10.9l-2.1 9.5a5.5 5.5 0 0 1-9.4 2.6L36 42.5h-8l-4.3 4.5a5.5 5.5 0 0 1-9.4-2.6l-2.1-9.5A9 9 0 0 1 21 24z' fill='%23FAF9F5'/%3E%3Crect x='20' y='30' width='2.5' height='7' rx='1' fill='%23D45B3E'/%3E%3Crect x='17.75' y='32.25' width='7' height='2.5' rx='1' fill='%23D45B3E'/%3E%3Ccircle cx='42' cy='31.5' r='1.7' fill='%23D45B3E'/%3E%3Ccircle cx='45.5' cy='35' r='1.7' fill='%23D45B3E'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* --- HERO SLIDER CONTROLLERS (ARROWS & DOTS) --- */
+        .slider-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 6;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(15, 16, 20, 0.65);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+            padding: 0;
+        }
+
+        .slider-arrow:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .slider-arrow.prev-slide {
+            left: 1.25rem;
+        }
+
+        .slider-arrow.next-slide {
+            right: 1.25rem;
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.65rem;
+            border-radius: 999px;
+            background: rgba(15, 16, 20, 0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .slider-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: none;
+            padding: 0;
+            background: rgba(255, 255, 255, 0.42);
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .slider-dot:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .slider-dot.active-dot {
+            background: #FFFFFF;
+            transform: scale(1.22);
+        }
+
+        @media (max-width: 600px) {
+            .slider-arrow {
+                width: 34px;
+                height: 34px;
+            }
+            .slider-arrow.prev-slide {
+                left: 0.75rem;
+            }
+            .slider-arrow.next-slide {
+                right: 0.75rem;
+            }
+            .slider-dots {
+                bottom: 0.65rem;
+            }
+        }
+
+        /* --- DOC ACTION PILLS --- */
+        .doc-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            margin: 1.15rem 0 2.25rem 0;
+        }
+
+        .doc-pill {
+            font-family: var(--font-display);
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 0.62rem 1.2rem;
+            border: 1px solid var(--border-light);
+            background: var(--bg-surface);
+            border-radius: 50px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .doc-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* --- ZONE DIVIDERS --- */
+        .zone-divider {
+            padding: 1.35rem 1.6rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--accent);
+            border-radius: 12px;
+            margin: 0 0 2.2rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .zone-divider.zone-two {
+            margin-top: 3.75rem;
+        }
+
+        .zone-tag {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .zone-heading {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        /* --- PILLAR & TECH SPEC CARDS --- */
+        .pillar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.1rem;
+            margin: 1.35rem 0 1.75rem 0;
+        }
+
+        .pillar-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 1.25rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pillar-card h4 {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.4rem 0;
+        }
+
+        .pillar-card p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* --- SVG INFOGRAPHIC CARD --- */
+        .infographic-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 1.4rem 1.5rem;
+            margin: 1.5rem 0 2rem 0;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+        }
+
+        .infographic-label {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 0.9rem;
+            display: block;
+        }
+
+        .infographic-card svg {
+            width: 100%;
+            min-width: 620px;
+            height: auto;
+            display: block;
+        }
+
+        /* --- BALANCING & TECH TABLES --- */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            background: var(--bg-surface);
+            margin: 1.35rem 0 1.75rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.87rem;
+            text-align: left;
+        }
+
+        .data-table th {
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--text-main);
+            background: var(--bg-subtle);
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-light);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 0.8rem 1rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-light);
+            line-height: 1.5;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table td strong {
+            color: var(--text-main);
+        }
+
+        .slot-pill {
+            display: inline-block;
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent-border);
+        }
+
+        /* --- CALLOUT BOX --- */
+        .callout-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-left: 3px solid var(--accent);
+            border-radius: 10px;
+            padding: 1.1rem 1.3rem;
+            margin: 1.35rem 0;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.65;
+        }
+
+        .callout-box strong {
+            color: var(--text-main);
+        }
+
+        /* --- PREVIOUS / NEXT PROJECT PAGINATION --- */
+        .project-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding-top: 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .pillar-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .project-pagination {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .project-pagination a {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    
+        .role-switch-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.65rem 1rem;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1.35rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+        .role-switch-strip a {
+            font-family: var(--font-display);
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+        }
+        .role-switch-strip a:hover {
+            color: var(--accent);
+        }
+        .role-switch-strip .switch-alt {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            padding: 0.34rem 0.85rem;
+            border-radius: 999px;
+        }
+        .role-switch-strip .switch-alt:hover {
+            background: var(--accent);
+            color: #FFFFFF;
+        }
+    
+        /* --- MOBILE / TABLET STICKY SECTION JUMP BAR --- */
+        .mobile-section-bar {
+            display: none;
+        }
+        @media (max-width: 1024px) {
+            .mobile-section-bar {
+                display: flex;
+                align-items: center;
+                gap: 0.45rem;
+                position: sticky;
+                top: 62px;
+                z-index: 900;
+                background: var(--bg-surface);
+                border: 1px solid var(--border-light);
+                border-radius: 10px;
+                padding: 0.55rem 0.75rem;
+                margin-bottom: 1.25rem;
+                box-shadow: var(--shadow-sm);
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .mobile-section-bar::-webkit-scrollbar {
+                display: none;
+            }
+            .mobile-section-bar .msb-label {
+                font-family: var(--font-display);
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.9px;
+                color: var(--text-muted);
+                flex-shrink: 0;
+                margin-right: 0.15rem;
+            }
+            .mobile-section-bar a {
+                font-family: var(--font-display);
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: var(--text-main);
+                background: var(--bg-page);
+                border: 1px solid var(--border-light);
+                border-radius: 999px;
+                padding: 0.32rem 0.72rem;
+                flex-shrink: 0;
+                white-space: nowrap;
+                transition: border-color 0.18s ease, color 0.18s ease;
+            }
+            .mobile-section-bar a:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+            .mobile-section-bar a.msb-accent {
+                background: var(--accent-soft);
+                border-color: var(--accent-border);
+                color: var(--accent);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .right-sidebar {
+                display: none !important;
+            }
+            body:has(.right-sidebar) .back-to-top-btn {
+                display: flex !important;
+            }
+        }
+
+        .video-embed iframe,
+        .bpue-embed iframe {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }
+    </style>
+</head>
+<body id="top">
+
+    <header class="minimal-header">
+        <div class="header-content">
+            <a href="index.html" class="logo">KARUNA KETAN.</a>
+            <div class="nav-right">
+                <nav>
+                                        <ul class="nav-links" id="nav-links">
+                        <li><a href="game-design.html">Game Design</a></li>
+                        <li><a href="technical-design.html" class="active-nav">Technical Design</a></li>
+                        <li><a href="documents.html">Documents</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="resume.html" class="header-resume-btn">RESUME</a></li>
+                    </ul>
+                </nav>
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Mode" title="Switch Theme">🌙</button>
+                <button class="menu-toggle" id="mobile-menu-btn" aria-label="Toggle navigation">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- FULL-WIDTH HERO SLIDER WITH ARROWS & PAGINATION DOTS -->
+    <div class="case-hero">
+        <div class="hero-banner">
+            <div class="hero-slider" id="scttv-hero-slider" data-interval="3800">
+                <div class="hero-slide active-slide"><img src="assets/RPG/SCTTV.png" alt="Shattered Charms: Through The Veil Key Art"></div>
+                <div class="hero-slide"><img src="assets/RPG/GIF_Vids/Combat_Loop.gif" alt="Shattered Charms Combat Loop"></div>
+                <div class="hero-slide"><img src="assets/RPG/GIF_Vids/Boss_AI.gif" alt="Shattered Charms Veyla Boss Fight"></div>
+                <div class="hero-slide"><img src="assets/RPG/GIF_Vids/Charm_UI.gif" alt="Shattered Charms Dual-Slot Charm Fusion"></div>
+                <div class="hero-slide"><img src="assets/RPG/GIF_Vids/Sword_Upgrade.gif" alt="Shattered Charms Sword Purification"></div>
+                <div class="hero-slide"><img src="assets/RPG/GIF_Vids/Level_Transition.gif" alt="Shattered Charms World Exploration"></div>
+
+                <button type="button" class="slider-arrow prev-slide" aria-label="Previous slide">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <button type="button" class="slider-arrow next-slide" aria-label="Next slide">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+
+                <div class="slider-dots" role="tablist" aria-label="Hero media slides">
+                    <button type="button" class="slider-dot active-dot" data-slide="0" aria-label="Slide 1"></button>
+                    <button type="button" class="slider-dot" data-slide="1" aria-label="Slide 2"></button>
+                    <button type="button" class="slider-dot" data-slide="2" aria-label="Slide 3"></button>
+                    <button type="button" class="slider-dot" data-slide="3" aria-label="Slide 4"></button>
+                    <button type="button" class="slider-dot" data-slide="4" aria-label="Slide 5"></button>
+                    <button type="button" class="slider-dot" data-slide="5" aria-label="Slide 6"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TWO-COLUMN LAYOUT: MAIN CONTENT LEFT + STICKY TOC RIGHT -->
+    <div class="case-layout">
+        <main class="case-content">
+                        <div class="role-switch-strip">
+                <a href="technical-design.html">← All Technical Design Projects</a>
+                <a href="scttv-gd.html" class="switch-alt">Switch to Game Design View →</a>
+            </div>
+                        <nav class="mobile-section-bar" aria-label="Section shortcuts">
+                <span class="msb-label">Jump to:</span>
+                <a href="#overview">01. Overview &amp; Pillars</a>
+                <a href="#technical-design">02. Technical Architecture</a>
+                <a href="#charm-blueprints">03. Charm Component</a>
+                <a href="#combat-tech">04. Combat Engineering</a>
+                <a href="#boss-ai-tech">05. Boss &amp; Enemy AI</a>
+                <a href="#paper-prototypes">06. Paper Prototypes</a>
+                <a href="resume.html?role=tech" class="msb-accent">Resume ↗</a>
+            </nav>
+            <div class="case-header-block">
+                <span class="section-label">Action RPG Prototype // Technical Design</span>
+                <h1 class="case-title">Shattered Charms: Through The Veil</h1>
+                <p class="case-subtitle">
+                    A third-person dark fantasy Action RPG prototype built solo in Unreal Engine 5. Combines a Dual-Slot Charm Fusion system, Jewel-gated weapon purification, and a multi-phase Behavior Tree boss fight.
+                </p>
+
+                <div class="meta-strip">
+                    <span><strong>Genre:</strong> Third-Person Action RPG</span>
+                    <span><strong>Role:</strong> Solo Game &amp; Technical Designer</span>
+                    <span><strong>Engine:</strong> Unreal Engine 5 (Blueprints)</span>
+                    <span><strong>Duration:</strong> 3 Months</span>
+                    <span><strong>Scope:</strong> 20-30 Min Prototype</span>
+                    <span><strong>Platform:</strong> PC (KB/M + Gamepad)</span>
+                </div>
+
+                <div class="tag-pill-row">
+                    <span class="tech-pill">Unreal Engine 5</span>
+                    <span class="tech-pill">Blueprints</span>
+                    <span class="tech-pill">Data-Driven Systems</span>
+                    <span class="tech-pill">Combat &amp; Boss AI</span>
+                    <span class="tech-pill">Game Economy</span>
+                    <span class="tech-pill">Behavior Trees</span>
+                </div>
+
+                <div class="doc-actions">
+                    <a href="https://karuna-ketan.itch.io/shattered-charms-through-the-veil" target="_blank" rel="noopener noreferrer" class="btn-solid">Play on itch.io ↗</a>
+                    <a href="https://youtu.be/eLuUngO_4hQ" target="_blank" rel="noopener noreferrer" class="btn-outline">Watch Gameplay Walkthrough ↗</a>
+                    <a href="assets/RPG/SCTTV_GDD.pdf" target="_blank" class="doc-pill">GDD (PDF) ↗</a>
+                    <a href="assets/RPG/SCTTV_LDD.pdf" target="_blank" class="doc-pill">LDD (PDF) ↗</a>
+                    <a href="assets/RPG/SCTTV - Datas.pdf" target="_blank" class="doc-pill">Balancing Sheet (PDF) ↗</a>
+                </div>
+
+                <div class="highlights-box">
+                    <h2 class="highlights-title">★ Key Technical Design Highlights</h2>
+                    <ul class="highlights-list">
+                        <li>Built a <strong>data-driven Charm Fusion system</strong> (<code>DT_CharmsSystem</code> + <code>BPC_PlayerCharmSystem</code>) with a clean multiplier reset pass so fast loadout swaps never leak or stack stats.</li>
+                        <li>Replaced fragile hard-cast Blueprint chains with <strong>Blueprint Interfaces</strong> (<code>BPI_Damage</code>, <code>BPI_Interact</code>) across combat, shrines, chests, and NPCs.</li>
+                        <li>Engineered <strong>Veyla's Boss AI (<code>BT_Boss</code>)</strong> with a perception service (<code>BTS_UpdateBossSenses</code>) and a custom heal task that aborts on the exact frame of impact.</li>
+                        <li>Structured all enemy tiers under a single shared parent class and Behavior Tree (<code>BP_AI_Pawn</code> + <code>BT_Pawn</code>) for fast balance iteration.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- ZONE 1: GAME DESIGN & ENCOUNTER PACING                    -->
+            <!-- ========================================================= -->
+            <section id="overview" class="content-section">
+                <h2 class="block-title">01. Overview &amp; Design Pillars</h2>
+                <p class="copy-text">
+                    Weeks after an asteroid event called <strong>The Shattering</strong>, creatures from a corrupted dimension tear through a quiet farming village and abduct the protagonist's sister. Armed with only a rusted family blade, you explore corrupted spokes, fuse forbidden Charms, and purify your sword at ancient Shrines to face Veyla at the Impact Crater.
+                </p>
+
+                <div class="video-embed">
+                    <iframe src="https://www.youtube.com/embed/eLuUngO_4hQ" title="Shattered Charms: Through The Veil Full Gameplay Walkthrough" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+
+                <div class="pillar-grid">
+                    <div class="pillar-card">
+                        <h4>Two-Slot Loadout Trade-Offs</h4>
+                        <p>Only two Charm slots exist (one Normal, one Fused). You can't equip everything at once, so you have to choose between farming Jewels, tanking hits, or burst damage.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>Shrine-Gated Progression</h4>
+                        <p>A dull Level 0 sword won't scratch the final boss. You need to scavenge Jewels to fund two Shrine rituals before the crater barrier opens.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>No Minimap Clutter</h4>
+                        <p>Instead of floating quest markers, inner monologue ("Self-Talk"), short NPC hints, and warm-vs-cold lighting pull players naturally toward objectives.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>Enemies That Teach Mechanics</h4>
+                        <p>Fights scale from basic swarmers to dodge-check Warriors, self-healing Elites, and a boss that teleports away to heal if you give her breathing room.</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="zone-divider">
+                <span class="zone-tag">Technical Design // Blueprint Systems &amp; AI</span>
+                <h2 class="zone-heading">Technical Design &amp; Architecture</h2>
+            </div>
+
+            <!-- 02. TECHNICAL DESIGN: DATA & INTERFACES -->
+            <section id="technical-design" class="content-section">
+                <h2 class="block-title">02. Technical Design: Decoupled Data &amp; Interfaces</h2>
+                <p class="copy-text">
+                    Action RPGs turn into spaghetti fast when UI menus, combat math, and world triggers all talk directly to the Player Blueprint. I split everything into three clean layers so equipping a charm updates your combat stats automatically without messy cross-references:
+                </p>
+
+                <!-- CLEAR 3-LAYER VISUAL ARCHITECTURE CARD -->
+                <div class="infographic-card">
+                    <span class="infographic-label">Architecture Flow // How Equipping a Charm Updates Combat</span>
+                    <svg viewBox="0 0 820 195" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="scttv-flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Layer 1: UI -->
+                        <rect x="15" y="20" width="235" height="152" rx="10" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="132" y="44" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">LAYER 01 // UI MENU</text>
+                        <text x="132" y="66" text-anchor="middle" fill="var(--text-main)" font-family="monospace" font-size="12" font-weight="700">WBP_CharmMenu</text>
+                        <text x="132" y="92" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="11">Player drags a charm into a slot.</text>
+                        <text x="132" y="110" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="11">The menu only passes the Charm ID</text>
+                        <text x="132" y="128" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="11">and never touches damage math.</text>
+
+                        <line x1="250" y1="96" x2="285" y2="96" stroke="var(--accent)" stroke-width="2" marker-end="url(#scttv-flow-arrow)"/>
+
+                        <!-- Layer 2: Data & Component -->
+                        <rect x="292" y="20" width="235" height="152" rx="10" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-width="1.8"/>
+                        <text x="409" y="44" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">LAYER 02 // DATA &amp; STAT MATH</text>
+                        <text x="409" y="66" text-anchor="middle" fill="var(--text-main)" font-family="monospace" font-size="12" font-weight="700">BPC_PlayerCharmSystem</text>
+                        <text x="409" y="92" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="11">Reads stats from DT_CharmsSystem,</text>
+                        <text x="409" y="110" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="11">resets old multipliers back to 1.0x,</text>
+                        <text x="409" y="128" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="11">and applies the new slot bonuses.</text>
+
+                        <line x1="527" y1="96" x2="562" y2="96" stroke="var(--accent)" stroke-width="2" marker-end="url(#scttv-flow-arrow)"/>
+
+                        <!-- Layer 3: Combat & World -->
+                        <rect x="569" y="20" width="235" height="152" rx="10" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="686" y="44" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">LAYER 03 // COMBAT &amp; WORLD</text>
+                        <text x="686" y="66" text-anchor="middle" fill="var(--text-main)" font-family="monospace" font-size="12" font-weight="700">BPI_Damage &amp; BPI_Interact</text>
+                        <text x="686" y="92" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="11">Sword swings, AoE bursts, chests,</text>
+                        <text x="686" y="110" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="11">and shrines use shared Interfaces</text>
+                        <text x="686" y="128" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="11">with zero hard Blueprint casts.</text>
+                    </svg>
+                </div>
+
+                <ul class="clean-list">
+                    <li><strong>Zero Hard Casting:</strong> <code>BPI_Damage</code> (<code>BeginSwordTrace</code>, <code>EndSwordTrace</code>, <code>Die</code>) and <code>BPI_Interact</code> (<code>InteractWithChest</code>, <code>InteractWithShrineLvl1</code>, <code>InteractWithShrineLvl2</code>) let <code>BP_Player</code> talk to enemies, chests, and shrines without knowing their exact Blueprint classes.</li>
+                    <li><strong>Data-Driven Tuning:</strong> Mana costs, durations, and slot types live inside <code>DT_CharmsSystem</code> (backed by enums <code>E_CharmID_New</code> and <code>E_CharmSlotType</code>) so balance tweaks never require rewiring Blueprint nodes.</li>
+                </ul>
+
+                <div class="media-frame" style="margin-bottom: 1.35rem;">
+                    <img src="assets/RPG/Tech/DT_CharmsSystem.png" alt="Unreal Engine 5 DT_CharmsSystem Data Table">
+                    <div class="media-caption"><strong>DT_CharmsSystem (<code>F_CharmData</code>):</strong> Centralizes slot types, Mana costs, durations, and UI icons for all 6 charms.</div>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/RPG/Tech/BPI_Damage.png" alt="BPI_Damage Blueprint Interface Functions">
+                        <div class="media-caption"><strong>BPI_Damage:</strong> Shared combat interface for melee trace windows and enemy death states.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/Tech/BPI_Interact.png" alt="BPI_Interact Blueprint Interface Functions">
+                        <div class="media-caption"><strong>BPI_Interact:</strong> Decoupled interaction contract for chests and Level 1 / Level 2 Shrine rituals.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 08. MODULAR CHARM COMPONENT & STAT MATH -->
+            <section id="charm-blueprints" class="content-section">
+                <h2 class="block-title">03. Modular Charm Component &amp; Stat Math</h2>
+                <p class="copy-text">
+                    All charm state and stat math live inside <code>BPC_PlayerCharmSystem</code> on <code>BP_Player</code>. One classic bug in equip systems is <strong>multiplier stacking or stale values</strong> when players swap gear back and forth quickly.
+                </p>
+
+                <div class="callout-box">
+                    <strong>Clean Reset Pattern (<code>UpdatePassiveEffects</code>):</strong> Whenever a charm is equipped or swapped, <code>UpdatePassiveEffects</code> resets <code>DamageReductionMultiplier</code> and <code>ResourceDropRateMultiplier</code> back to <code>1.0</code> first, then reads both active slots fresh. Swapping charms 50 times in a row can never leak or stack stats.
+                </div>
+
+                <div class="media-frame" style="margin-bottom: 1.75rem;">
+                    <img src="assets/RPG/Tech/BPC_CharmSystem_Overview.png" alt="BPC_PlayerCharmSystem Component Functions and Variables">
+                    <div class="media-caption"><strong>BPC_PlayerCharmSystem:</strong> Holds equipped charm enums, combat multipliers, and active buff flags.</div>
+                </div>
+
+                <h3 class="sub-block-title">Interactive Graph 1: Stat Recalculation (<code>UpdatePassiveEffects</code>)</h3>
+                <p class="copy-text">
+                    Resets baseline multipliers to <code>1.0</code> before reading Normal and Fused slot IDs, preventing stat drift during fast loadout swaps.
+                </p>
+
+                <div class="bpue-card">
+                    <div class="bpue-toolbar">
+                        <div class="bpue-title-group">
+                            <span class="bpue-title">
+                                BPC_PlayerCharmSystem &gt; UpdatePassiveEffects
+                                <span class="bpue-badge">UE 5.6 Blueprint</span>
+                            </span>
+                            <span class="bpue-desc">Resets baseline multipliers to 1.0 and recalculates active Normal &amp; Fused slot modifiers.</span>
+                        </div>
+                        <a href="https://blueprintue.com/blueprint/mqru9hwl/" target="_blank" rel="noopener noreferrer" class="bpue-fullscreen-btn">Open Fullscreen ↗</a>
+                    </div>
+                    <div class="bpue-embed">
+                        <iframe src="https://blueprintue.com/render/mqru9hwl/" scrolling="no" allowfullscreen title="UpdatePassiveEffects Blueprint Graph"></iframe>
+                    </div>
+                    <div class="bpue-footer-hint">Right-click drag to pan, scroll wheel to zoom and inspect individual nodes.</div>
+                </div>
+
+                <h3 class="sub-block-title">Interactive Graph 2: Data-Driven Slot Routing (<code>EquipCharm</code>)</h3>
+                <p class="copy-text">
+                    Looks up <code>DT_CharmsSystem</code> by Row Name, breaks <code>F_CharmData</code>, and switches on <code>E_CharmSlotType</code> to route Passive/Active charms into the Normal Slot and Fused charms into the Fused Slot.
+                </p>
+
+                <div class="bpue-card">
+                    <div class="bpue-toolbar">
+                        <div class="bpue-title-group">
+                            <span class="bpue-title">
+                                BPC_PlayerCharmSystem &gt; EquipCharm
+                                <span class="bpue-badge">UE 5.6 Blueprint</span>
+                            </span>
+                            <span class="bpue-desc">Queries DT_CharmsSystem, switches on E_CharmSlotType, and refreshes passive multipliers.</span>
+                        </div>
+                        <a href="https://blueprintue.com/blueprint/s8azmy16/" target="_blank" rel="noopener noreferrer" class="bpue-fullscreen-btn">Open Fullscreen ↗</a>
+                    </div>
+                    <div class="bpue-embed">
+                        <iframe src="https://blueprintue.com/render/s8azmy16/" scrolling="no" allowfullscreen title="EquipCharm Blueprint Graph"></iframe>
+                    </div>
+                    <div class="bpue-footer-hint">Right-click drag to pan, scroll wheel to zoom and inspect individual nodes.</div>
+                </div>
+
+                <h3 class="sub-block-title">Interactive Graph 3: Gated Fused Ability Execution (<code>OnUseCombinedPower</code>)</h3>
+                <p class="copy-text">
+                    Checks two gates before firing Fused powers: first verifying <code>SwordUpgradeLevel &gt;= 1</code>, then checking <code>Mana &gt;= 25</code> before deducting Mana and triggering the ability.
+                </p>
+
+                <div class="bpue-card">
+                    <div class="bpue-toolbar">
+                        <div class="bpue-title-group">
+                            <span class="bpue-title">
+                                BPC_PlayerCharmSystem &gt; OnUseCombinedPower
+                                <span class="bpue-badge">UE 5.6 Blueprint</span>
+                            </span>
+                            <span class="bpue-desc">Validates SwordUpgradeLevel and Mana cost before triggering Fused Charm abilities.</span>
+                        </div>
+                        <a href="https://blueprintue.com/blueprint/343-wo8s/" target="_blank" rel="noopener noreferrer" class="bpue-fullscreen-btn">Open Fullscreen ↗</a>
+                    </div>
+                    <div class="bpue-embed">
+                        <iframe src="https://blueprintue.com/render/343-wo8s/" scrolling="no" allowfullscreen title="OnUseCombinedPower Blueprint Graph"></iframe>
+                    </div>
+                    <div class="bpue-footer-hint">Right-click drag to pan, scroll wheel to zoom and inspect individual nodes.</div>
+                </div>
+            </section>
+
+            <!-- 09. COMBAT ENGINEERING & RESOURCE PIPELINE -->
+            <section id="combat-tech" class="content-section">
+                <h2 class="block-title">04. Combat Engineering &amp; Resource Pipeline</h2>
+                <div class="pillar-grid">
+                    <div class="pillar-card">
+                        <h4>AnimNotify Sword Trace Windows</h4>
+                        <p>Animation notifies fire <code>BeginSwordTrace</code> and <code>EndSwordTrace</code> via <code>BPI_Damage</code>, caching hit actors per swing so one blade arc never hits the same enemy twice.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>0.1s Dodge Roll I-Frames</h4>
+                        <p>Dodge Roll toggles an invulnerability flag for <code>0.1s</code>, ignoring incoming damage during peak roll frames without disabling world collision.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>Single-Swing Buff Consumption</h4>
+                        <p><em>Shatter Strike</em> sets <code>bNextMeleeIsBuffed = true</code> for 15s. On the next landed hit, damage multiplies by <code>1.5x</code> and clears the flag right away.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>Shrine Upgrade Checks</h4>
+                        <p><code>InteractWithShrineLvl1</code> and <code>Lvl2</code> verify Jewel counts (80 / 130), deduct currency, increment <code>SwordUpgradeLevel</code>, swap blade shaders, and unlock the Boss Barrier.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10. BOSS AI & SHARED ENEMY BEHAVIOR TREES -->
+            <section id="boss-ai-tech" class="content-section">
+                <h2 class="block-title">05. Boss AI Behavior Tree &amp; Shared Enemies</h2>
+                <p class="copy-text">
+                    All three regular enemy tiers (<strong>Varmint</strong>, <strong>Warrior</strong>, and <strong>Elite</strong>) inherit from one parent class (<code>BP_AI_Pawn</code>) sharing a single Behavior Tree (<code>BT_Pawn</code>) and Blackboard (<code>BD_AI_Pawn</code>).
+                </p>
+                <p class="copy-text">
+                    Veyla expands this setup into a dedicated Behavior Tree (<code>BT_Boss</code>) driven by a perception service (<code>BTS_UpdateBossSenses</code>) updating distance, HP percentage, and Mana every tick interval.
+                </p>
+
+                <!-- BOSS AI DECISION & INTERRUPT FLOW INFOGRAPHIC -->
+                <div class="infographic-card">
+                    <span class="infographic-label">AI Logic Flow // BT_Boss Survival &amp; Heal-Interrupt Sequence</span>
+                    <svg viewBox="0 0 820 175" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="ai-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Step 1 -->
+                        <rect x="12" y="25" width="170" height="58" rx="8" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="97" y="48" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">DECORATOR CHECK</text>
+                        <text x="97" y="66" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="11.5" font-weight="700">HP &le; 60% &amp; Mana &ge; 20</text>
+
+                        <line x1="182" y1="54" x2="215" y2="54" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ai-arrow)"/>
+
+                        <!-- Step 2 -->
+                        <rect x="222" y="25" width="175" height="58" rx="8" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="309" y="48" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">TASK 01</text>
+                        <text x="309" y="66" text-anchor="middle" fill="var(--text-main)" font-family="monospace" font-size="11" font-weight="700">BTT_TeleportSafe</text>
+
+                        <line x1="397" y1="54" x2="430" y2="54" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ai-arrow)"/>
+
+                        <!-- Step 3 -->
+                        <rect x="437" y="25" width="175" height="58" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-width="1.8"/>
+                        <text x="524" y="48" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10" font-weight="700">TASK 02 (5s CHANNEL)</text>
+                        <text x="524" y="66" text-anchor="middle" fill="var(--text-main)" font-family="monospace" font-size="11" font-weight="700">BTT_ChannelHeal</text>
+
+                        <!-- Branch to Interrupt vs Full Heal -->
+                        <path d="M 612 42 L 648 42" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ai-arrow)"/>
+                        <rect x="655" y="18" width="152" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="731" y="38" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="11" font-weight="700">Uninterrupted (5s)</text>
+                        <text x="731" y="53" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">Restores Full HP</text>
+
+                        <path d="M 524 83 L 524 134 L 648 134" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ai-arrow)"/>
+                        <rect x="655" y="106" width="152" height="54" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-width="1.8"/>
+                        <text x="731" y="128" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="10.5" font-weight="700">Player Lands Hit!</text>
+                        <text x="731" y="145" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">Decorator Aborts &amp; Locks HP</text>
+                    </svg>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/RPG/Tech/BT_Boss.png" alt="Unreal Engine 5 BT_Boss Behavior Tree and Blackboard">
+                        <div class="media-caption"><strong>BT_Boss &amp; Blackboard:</strong> Left branch runs &lt;60% HP teleport-heal with Decorator abort safety; right branch picks melee or ranged attacks.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/Images/Boss_AI.png" alt="Veyla Boss AI Behavior Tree Runtime Overview">
+                        <div class="media-caption"><strong>Runtime AI Execution:</strong> Live view of Veyla's Behavior Tree transitioning between melee pressure and teleport recovery.</div>
+                    </div>
+                </div>
+
+                <h3 class="sub-block-title">Interactive Graph 4: Boss Heal Channel &amp; Interrupt Task (<code>BTT_ChannelHeal</code>)</h3>
+                <p class="copy-text">
+                    Custom Behavior Tree Task handling Veyla's 5-second heal loop, Mana deduction, and instant abort cleanup when <code>IsHealing?</code> flips false on player impact.
+                </p>
+
+                <div class="bpue-card">
+                    <div class="bpue-toolbar">
+                        <div class="bpue-title-group">
+                            <span class="bpue-title">
+                                BT_Boss &gt; BTT_ChannelHeal
+                                <span class="bpue-badge">UE 5.6 Blueprint</span>
+                            </span>
+                            <span class="bpue-desc">Executes timed boss health recovery and handles clean task termination on player interrupt.</span>
+                        </div>
+                        <a href="https://blueprintue.com/blueprint/uih579ce/" target="_blank" rel="noopener noreferrer" class="bpue-fullscreen-btn">Open Fullscreen ↗</a>
+                    </div>
+                    <div class="bpue-embed">
+                        <iframe src="https://blueprintue.com/render/uih579ce/" scrolling="no" allowfullscreen title="BTT_ChannelHeal Blueprint Graph"></iframe>
+                    </div>
+                    <div class="bpue-footer-hint">Right-click drag to pan, scroll wheel to zoom and inspect individual nodes.</div>
+                </div>
+
+                <div class="media-frame">
+                    <img src="assets/RPG/Tech/BT_Pawn.png" alt="Shared Enemy Behavior Tree BT_Pawn">
+                    <div class="media-caption"><strong>Shared Enemy Tree (<code>BP_AI_Pawn</code> &amp; <code>BT_Pawn</code>):</strong> Varmints, Warriors, and Elites all run on one shared Behavior Tree and Blackboard.</div>
+                </div>
+            </section>
+
+            <!-- 11. PAPER PROTOTYPES -->
+            <section id="paper-prototypes" class="content-section">
+                <h2 class="block-title">06. Early Paper Prototypes &amp; Notebook Sketches</h2>
+                <p class="copy-text">
+                    Before opening Unreal Engine 5, I sketched the valley layout, 5-zone progression flow, Jewel upgrade thresholds (80 &amp; 130), and Boss AI range/state rules on paper:
+                </p>
+
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/RPG/RAW/14.jpeg" alt="Annotated Top-Down Valley Layout Sketch">
+                        <div class="media-caption"><strong>Annotated Valley Map:</strong> Top-down layout with red-ink notes for movement onboarding (<code>WASD</code>, <code>Shift+W</code>, <code>Alt</code> Dodge), Market economy hub, Farming Area, and Cave path.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/RAW/13.jpeg" alt="5-Region Valley Blockout Sketch">
+                        <div class="media-caption"><strong>5-Zone Region Blockout:</strong> Maps Zone 1 (Forest start) &rarr; Zone 2 (Priest Temple &amp; Shrine) branching to Zone 3 (Market), Zone 4 (Farming/Mountains), and Zone 5 (Boss Fight).</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/RAW/11.jpeg" alt="Vertical Progression and Encounter Beat Map">
+                        <div class="media-caption"><strong>Encounter &amp; Charm Beat Flow:</strong> Bottom-to-top progression tracking Shrine sword upgrades (Lv. 1 &amp; Lv. 2) and Passive/Active/Fused Charm unlocks before the Boss Fight.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/RAW/5.jpeg" alt="Economy Design Notebook Page">
+                        <div class="media-caption"><strong>Economy &amp; Weapon Upgrade Math:</strong> Sets currency drops from enemies and quests and locks the 1st weapon upgrade at <strong>80</strong> and 2nd upgrade at <strong>130</strong>.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/RAW/10.jpeg" alt="Boss AI Behavior Tree Sketch">
+                        <div class="media-caption"><strong>Boss AI Behavior Tree Sketch:</strong> Early tree layout (<code>Root</code> &rarr; <code>State Selector</code> &rarr; <code>Idle</code> / <code>Chasing Sequence</code>) and Boss ability notes (Cosmic Ray, Healing, Teleport).</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/RPG/RAW/9.jpeg" alt="Boss Combat Range Rings and Heal Interrupt Notes">
+                        <div class="media-caption"><strong>Boss Range Rings &amp; Heal-Interrupt Logic:</strong> Concentric attack zones (<code>Normal Attack</code>, <code>Healing region</code>, <code>Cosmic Ray</code> for 10 Mana) and the <code>&le; 60 HP</code> teleport-heal interrupt rule.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PREVIOUS / NEXT PROJECT PAGINATION -->
+            <div class="project-pagination">
+                <a href="technical-design.html" class="doc-pill">← All Technical Design Projects</a>
+                <a href="jumprift-td.html" class="btn-solid">Next: JumpRift →</a>
+            </div>
+        </main>
+
+        <!-- RIGHT-SIDE FLOATING TABLE OF CONTENTS -->
+        <aside class="right-sidebar" aria-label="Page Contents">
+            <h2 class="toc-heading" title="Scroll to top">Contents</h2>
+            <ul class="toc-list">
+                <li class="toc-item"><a href="#overview" class="toc-link">01. Overview &amp; Pillars</a></li>
+                <li class="toc-item"><a href="#technical-design" class="toc-link">02. Technical Architecture</a></li>
+                <li class="toc-item toc-sub"><a href="#charm-blueprints" class="toc-link">03. Charm Component</a></li>
+                <li class="toc-item toc-sub"><a href="#combat-tech" class="toc-link">04. Combat Engineering</a></li>
+                <li class="toc-item toc-sub"><a href="#boss-ai-tech" class="toc-link">05. Boss &amp; Enemy AI</a></li>
+                <li class="toc-item"><a href="#paper-prototypes" class="toc-link">06. Paper Prototypes</a></li>
+            </ul>
+            <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 0.45rem;">
+                <a href="scttv-gd.html" class="toc-link" style="color: var(--accent); font-weight: 700; border-left-color: var(--accent); background: var(--accent-soft);">Game Design View →</a>
+                <a href="technical-design.html" class="toc-link">← All Technical Design</a>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="mailto:gamesbykarunaket@gmail.com">Email</a>
+            <a href="https://www.linkedin.com/in/karunaket/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://karuna-ketan.itch.io/" target="_blank" rel="noopener noreferrer">itch.io</a>
+        </div>
+        <p class="footer-copy">© 2026 Karuna Ketan.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        (function () {
+            const slider = document.getElementById('scttv-hero-slider');
+            if (!slider) return;
+
+            const slides = Array.from(slider.querySelectorAll('.hero-slide'));
+            const dots = Array.from(slider.querySelectorAll('.slider-dot'));
+            const prevBtn = slider.querySelector('.prev-slide');
+            const nextBtn = slider.querySelector('.next-slide');
+
+            function syncDots(activeIdx) {
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active-dot', i === activeIdx);
+                });
+            }
+
+            function goToSlide(index) {
+                const target = (index + slides.length) % slides.length;
+                slides.forEach((slide, i) => {
+                    slide.classList.toggle('active-slide', i === target);
+                });
+                syncDots(target);
+            }
+
+            function getCurrentIndex() {
+                const idx = slides.findIndex(s => s.classList.contains('active-slide'));
+                return idx >= 0 ? idx : 0;
+            }
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    goToSlide(getCurrentIndex() - 1);
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    goToSlide(getCurrentIndex() + 1);
+                });
+            }
+
+            dots.forEach((dot, i) => {
+                dot.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    goToSlide(i);
+                });
+            });
+
+            // Keep dots synced even when script.js auto-advances slides
+            const observer = new MutationObserver(() => {
+                syncDots(getCurrentIndex());
+            });
+            slides.forEach(slide => {
+                observer.observe(slide, { attributes: true, attributeFilter: ['class'] });
+            });
+        })();
+    </script>
+</body>
+</html>

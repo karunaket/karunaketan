@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Eclipse of Fear - Survival horror prototype case study by Karuna Ketan in Unreal Engine 5.">
+    <title>Eclipse of Fear | Technical Design | Karuna Ketan</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D45B3E'/%3E%3Cpath d='M21 24h22a9 9 0 0 1 8.8 10.9l-2.1 9.5a5.5 5.5 0 0 1-9.4 2.6L36 42.5h-8l-4.3 4.5a5.5 5.5 0 0 1-9.4-2.6l-2.1-9.5A9 9 0 0 1 21 24z' fill='%23FAF9F5'/%3E%3Crect x='20' y='30' width='2.5' height='7' rx='1' fill='%23D45B3E'/%3E%3Crect x='17.75' y='32.25' width='7' height='2.5' rx='1' fill='%23D45B3E'/%3E%3Ccircle cx='42' cy='31.5' r='1.7' fill='%23D45B3E'/%3E%3Ccircle cx='45.5' cy='35' r='1.7' fill='%23D45B3E'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* --- HERO CAROUSEL (AUTO + MANUAL SLIDE) --- */
+        .hero-slider {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            background: #000;
+        }
+
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease-in-out;
+            z-index: 1;
+        }
+
+        .hero-slide.active-slide {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 2;
+        }
+
+        .hero-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            background: rgba(17, 17, 17, 0.58);
+            color: #fff;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, transform 0.2s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .slider-btn:hover {
+            background: var(--accent);
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .slider-btn.prev { left: 16px; }
+        .slider-btn.next { right: 16px; }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.52);
+            padding: 6px 12px;
+            border-radius: 50px;
+            backdrop-filter: blur(4px);
+            max-width: 90%;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.42);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .dot.active-dot {
+            background: #fff;
+            transform: scale(1.3);
+        }
+
+        /* --- ZONE DIVIDERS --- */
+        .zone-divider {
+            padding: 1.4rem 1.65rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--accent);
+            border-radius: 12px;
+            margin: 0 0 2.25rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .zone-divider.zone-two {
+            margin-top: 3.75rem;
+        }
+
+        .zone-tag {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .zone-heading {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        /* --- DOC PILLS & CARDS --- */
+        .doc-pill {
+            font-family: var(--font-display);
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 0.62rem 1.2rem;
+            border: 1px solid var(--border-light);
+            background: var(--bg-surface);
+            border-radius: 50px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+        }
+
+        .doc-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .pillar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.1rem;
+            margin: 1.35rem 0 1.75rem 0;
+        }
+
+        .pillar-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 1.25rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pillar-card h4 {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.4rem 0;
+        }
+
+        .pillar-card p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* --- ACT TIMELINE --- */
+        .act-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.1rem;
+            margin: 1.35rem 0 1.75rem 0;
+        }
+
+        .act-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-top: 3px solid var(--accent);
+            border-radius: 12px;
+            padding: 1.25rem 1.3rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .act-tag {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .act-card h4 {
+            font-family: var(--font-display);
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.4rem 0;
+        }
+
+        .act-card p {
+            font-size: 0.87rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* --- ENEMY ROSTER CARDS --- */
+        .enemy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.15rem;
+            margin: 1.35rem 0 1.75rem 0;
+        }
+
+        .enemy-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .enemy-card .media-frame {
+            margin: 0;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .enemy-card img {
+            width: 100%;
+            aspect-ratio: 16/10;
+            object-fit: cover;
+            display: block;
+            background: #0a0a0a;
+        }
+
+        .enemy-body {
+            padding: 1.25rem 1.35rem;
+            flex-grow: 1;
+        }
+
+        .enemy-role {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .enemy-body h4 {
+            font-family: var(--font-display);
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.45rem 0;
+        }
+
+        .enemy-body p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* --- SYSTEM BLOCKS & TABLES --- */
+        .system-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-left: 3px solid var(--accent);
+            border-radius: 12px;
+            padding: 1.45rem 1.55rem;
+            margin-bottom: 1.75rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .system-tag {
+            font-family: var(--font-display);
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .system-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.24rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.65rem 0;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            background: var(--bg-surface);
+            margin: 1.2rem 0 1.45rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+            text-align: left;
+        }
+
+        .data-table th {
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--text-main);
+            background: var(--bg-subtle);
+            padding: 0.8rem 0.95rem;
+            border-bottom: 1px solid var(--border-light);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 0.78rem 0.95rem;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-light);
+            line-height: 1.5;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table td strong {
+            color: var(--text-main);
+        }
+
+        /* --- INFOGRAPHIC CARD --- */
+        .infographic-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 1.4rem 1.5rem;
+            margin: 1.4rem 0 1.9rem 0;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+        }
+
+        .infographic-label {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 0.9rem;
+            display: block;
+        }
+
+        .infographic-card svg {
+            width: 100%;
+            min-width: 660px;
+            height: auto;
+            display: block;
+        }
+
+        /* --- COLLAPSIBLE BLUEPRINTUE ACCORDIONS --- */
+        .bp-accordion {
+            background: var(--bg-surface);
+            border: 1px solid var(--accent-border);
+            border-radius: 12px;
+            margin: 0.9rem 0;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .bp-accordion summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 1rem 1.35rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: var(--accent-soft);
+            transition: background 0.2s ease;
+            user-select: none;
+        }
+
+        .bp-accordion summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .bp-accordion summary::before {
+            content: '+';
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-right: 0.55rem;
+        }
+
+        .bp-accordion[open] summary::before {
+            content: '';
+            margin-right: 0;
+        }
+
+        .bp-accordion[open] summary::after {
+            content: '×';
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-left: auto;
+        }
+
+        .bp-accordion[open] summary {
+            border-bottom: 1px solid var(--accent-border);
+        }
+
+        .bp-accordion-body {
+            padding: 1.25rem 1.35rem 1.4rem 1.35rem;
+            background: var(--bg-surface);
+        }
+
+        .bp-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .bp-hint {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .bp-ext-link {
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            padding: 0.45rem 0.95rem;
+            border-radius: 50px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .bp-ext-link:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .bp-comment-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .bp-comment-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+            padding: 0.7rem 0.85rem;
+        }
+
+        .bp-comment-step {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .bp-comment-box p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.48;
+        }
+
+        .bp-comment-box code {
+            color: var(--text-main);
+            font-size: 0.78rem;
+        }
+
+        .bp-frame-wrap {
+            width: 100%;
+            height: 410px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #141414;
+            border: 1px solid var(--border-light);
+        }
+
+        .bp-frame-wrap iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* --- POST-MORTEM CARDS --- */
+        .pm-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.1rem;
+            margin: 1.35rem 0 1.75rem 0;
+        }
+
+        .pm-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 1.3rem 1.35rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pm-card.good { border-top: 3px solid #2e9e5b; }
+        .pm-card.bad { border-top: 3px solid #d45b3e; }
+        .pm-card.learned { border-top: 3px solid #d99b26; }
+
+        .pm-card h4 {
+            font-family: var(--font-display);
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 0.6rem 0;
+        }
+
+        .pm-card ul {
+            margin: 0;
+            padding-left: 1.15rem;
+            color: var(--text-muted);
+            font-size: 0.87rem;
+            line-height: 1.6;
+        }
+
+        .pm-card li {
+            margin-bottom: 0.42rem;
+        }
+
+        /* --- PDF VIEWER MODAL --- */
+        #viewer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 9999;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .viewer-controls {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 14px 20px;
+        }
+
+        .viewer-controls button {
+            padding: 9px 24px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: var(--font-display);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        #pdfFrame {
+            width: 100%;
+            flex-grow: 1;
+            border: none;
+        }
+
+        .project-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding-top: 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 860px) {
+            .pillar-grid,
+            .act-grid,
+            .enemy-grid,
+            .pm-grid,
+            .bp-comment-strip {
+                grid-template-columns: 1fr;
+            }
+
+            .bp-frame-wrap {
+                height: 340px;
+            }
+
+            .project-pagination {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .project-pagination a {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    
+        .role-switch-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.65rem 1rem;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1.35rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+        .role-switch-strip a {
+            font-family: var(--font-display);
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+        }
+        .role-switch-strip a:hover {
+            color: var(--accent);
+        }
+        .role-switch-strip .switch-alt {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            padding: 0.34rem 0.85rem;
+            border-radius: 999px;
+        }
+        .role-switch-strip .switch-alt:hover {
+            background: var(--accent);
+            color: #FFFFFF;
+        }
+    
+        /* --- MOBILE / TABLET STICKY SECTION JUMP BAR --- */
+        .mobile-section-bar {
+            display: none;
+        }
+        @media (max-width: 1024px) {
+            .mobile-section-bar {
+                display: flex;
+                align-items: center;
+                gap: 0.45rem;
+                position: sticky;
+                top: 62px;
+                z-index: 900;
+                background: var(--bg-surface);
+                border: 1px solid var(--border-light);
+                border-radius: 10px;
+                padding: 0.55rem 0.75rem;
+                margin-bottom: 1.25rem;
+                box-shadow: var(--shadow-sm);
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .mobile-section-bar::-webkit-scrollbar {
+                display: none;
+            }
+            .mobile-section-bar .msb-label {
+                font-family: var(--font-display);
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.9px;
+                color: var(--text-muted);
+                flex-shrink: 0;
+                margin-right: 0.15rem;
+            }
+            .mobile-section-bar a {
+                font-family: var(--font-display);
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: var(--text-main);
+                background: var(--bg-page);
+                border: 1px solid var(--border-light);
+                border-radius: 999px;
+                padding: 0.32rem 0.72rem;
+                flex-shrink: 0;
+                white-space: nowrap;
+                transition: border-color 0.18s ease, color 0.18s ease;
+            }
+            .mobile-section-bar a:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+            .mobile-section-bar a.msb-accent {
+                background: var(--accent-soft);
+                border-color: var(--accent-border);
+                color: var(--accent);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .right-sidebar {
+                display: none !important;
+            }
+            body:has(.right-sidebar) .back-to-top-btn {
+                display: flex !important;
+            }
+        }
+
+        .video-embed iframe,
+        .bpue-embed iframe {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }
+    </style>
+</head>
+<body id="top">
+
+    <header class="minimal-header">
+        <div class="header-content">
+            <a href="index.html" class="logo">KARUNA KETAN.</a>
+            <div class="nav-right">
+                <nav>
+                                        <ul class="nav-links" id="nav-links">
+                        <li><a href="game-design.html">Game Design</a></li>
+                        <li><a href="technical-design.html" class="active-nav">Technical Design</a></li>
+                        <li><a href="documents.html">Documents</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="resume.html" class="header-resume-btn">RESUME</a></li>
+                    </ul>
+                </nav>
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Mode" title="Switch Theme">🌙</button>
+                <button class="menu-toggle" id="mobile-menu-btn" aria-label="Toggle navigation">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- FULL-WIDTH AUTO + MANUAL HERO SLIDER (IMAGES & GIFS) -->
+    <div class="case-hero">
+        <div class="hero-slider" id="heroSlider">
+            <div class="hero-slide active-slide"><img src="assets/Horror/EOF.png" alt="Eclipse of Fear Key Art"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Game_Overview.gif" alt="Campus Opening Atmosphere"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Combat_Minion_Reaction.gif" alt="Pistol Combat and Minion Reaction"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Paper_Lives_Burn.gif" alt="Diegetic Paper Lives Burning"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Boss_Eclipse_Chase.gif" alt="Boss Eclipse Final Chase"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Flashlight_Atmosphere.gif" alt="Flashlight Room Exploration"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Inner_Thoughts_Mechanic.gif" alt="Inner Thoughts 3D Prompt"></div>
+            <div class="hero-slide"><img src="assets/Horror/GIF_Vids/Minions.gif" alt="Minion Patrol and Chase"></div>
+            <div class="hero-slide"><img src="assets/Horror/Images/4.jpg" alt="Night Campus Exterior"></div>
+            <div class="hero-slide"><img src="assets/Horror/Images/11.jpg" alt="Corridor Combat Encounter"></div>
+            <div class="hero-slide"><img src="assets/Horror/Images/14.jpg" alt="Multi-Enemy Campus Encounter"></div>
+
+            <button class="slider-btn prev" onclick="moveSlideManual(-1)" aria-label="Previous Slide">&#10094;</button>
+            <button class="slider-btn next" onclick="moveSlideManual(1)" aria-label="Next Slide">&#10095;</button>
+            <div class="slider-dots" id="dotsContainer"></div>
+        </div>
+    </div>
+
+    <div class="case-layout">
+        <main class="case-content">
+                        <div class="role-switch-strip">
+                <a href="technical-design.html">← All Technical Design Projects</a>
+                <a href="eof-gd.html" class="switch-alt">Switch to Game Design View →</a>
+            </div>
+                        <nav class="mobile-section-bar" aria-label="Section shortcuts">
+                <span class="msb-label">Jump to:</span>
+                <a href="#overview">01. Overview &amp; Pillars</a>
+                <a href="#technical-design">02. AI &amp; Save Architecture</a>
+                <a href="resume.html?role=tech" class="msb-accent">Resume ↗</a>
+            </nav>
+            <div class="case-header-block">
+                <span class="section-label">Survival Horror Prototype // Technical Design</span>
+                <h1 class="case-title">Eclipse of Fear</h1>
+                <p class="case-subtitle">
+                    A first-person survival horror prototype set on a college campus after midnight. Built in Unreal Engine 5 around psychological pressure, a paper-based "Lives as Papers" health system, a Blackboard-driven Boss Behavior Tree, and 4 milestone-triggered enemy waves.
+                </p>
+
+                <div class="meta-strip">
+                    <span><strong>Genre:</strong> First-Person Survival Horror</span>
+                    <span><strong>Role:</strong> Game &amp; Technical Designer</span>
+                    <span><strong>Team:</strong> 2 Members</span>
+                    <span><strong>Duration:</strong> 1 Month</span>
+                    <span><strong>Engine:</strong> Unreal Engine 5 (Blueprints &amp; Behavior Trees)</span>
+                </div>
+
+                <div class="tag-pill-row">
+                    <span class="tech-pill">Unreal Engine 5</span>
+                    <span class="tech-pill">Behavior Trees &amp; Blackboard</span>
+                    <span class="tech-pill">4-Wave AI Escalation</span>
+                    <span class="tech-pill">In-World UI</span>
+                    <span class="tech-pill">Event Dispatchers</span>
+                    <span class="tech-pill">BPI Save Architecture</span>
+                </div>
+
+                <div class="doc-actions">
+                    <a href="https://karuna-ketan.itch.io/eclipse-of-fear" target="_blank" rel="noopener noreferrer" class="btn-solid">Play on itch.io ↗</a>
+                    <a href="https://youtu.be/1dZkr-uP_7M" target="_blank" rel="noopener noreferrer" class="btn-outline">Watch Full Walkthrough ↗</a>
+                    <button type="button" onclick="openPDF('assets/Horror/EOF_GDD.pdf')" class="doc-pill">GDD (PDF) ↗</button>
+                    <button type="button" onclick="openPDF('assets/Horror/EOF_Datas.pdf')" class="doc-pill">Data Sheets (PDF) ↗</button>
+                    <button type="button" onclick="openPDF('assets/Horror/Feature Document_Fear Lockdown.pdf')" class="doc-pill">Fear Lockdown Doc ↗</button>
+                </div>
+
+                <div class="highlights-box">
+                    <h2 class="highlights-title">★ Key Technical Design Highlights</h2>
+                    <ul class="highlights-list">
+                        <li>Engineered <strong>The Eclipse</strong> Boss AI using a Blackboard-gated Behavior Tree (<code>BT_Boss_BT</code>) with self-aborting decorators so line-of-sight immediately breaks patrol loops.</li>
+                        <li>Built <strong>4 milestone-driven Minion spawners</strong> (<code>1Tutorial</code> through <code>4AfterDirectorKey</code>) scaling walk speed by <strong>+33%</strong> (300 to 400 cm/s) with 0.05s AI sensing.</li>
+                        <li>Architected decoupled progression and persistence using <code>BP_TriggerBoxWithConditions</code> Event Dispatchers and a <code>BPI_Save</code> Interface serializing 18 world states.</li>
+                        <li>Wired dynamic material texture swaps (<code>Life</code> to <code>Life_burning</code>) directly to player health depletion for zero-clutter visual feedback.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- ZONE 1: GAME & LEVEL DESIGN                               -->
+            <!-- ========================================================= -->
+            <section id="overview" class="content-section">
+                <h2 class="block-title">01. Overview &amp; Design Pillars</h2>
+                <p class="copy-text">
+                    What creates more anxiety for a college student: ghosts or paperwork? <strong>Eclipse of Fear</strong> drops you onto a quiet campus after midnight with an ordinary student errand: collect and submit mandatory leave forms before morning. Every form you deliver escalates the threat, turning familiar hostels and faculty corridors into a tense survival run.
+                </p>
+
+                <div class="video-embed">
+                    <iframe src="https://www.youtube.com/embed/paz1Ce8xFJc" title="Eclipse of Fear Trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+
+                <div class="pillar-grid">
+                    <div class="pillar-card">
+                        <h4>1. Grounded Campus Layout</h4>
+                        <p>Hostels, hallways, and faculty rooms follow realistic building logic so players navigate by spatial memory, landmarks, and sightlines instead of mini-maps.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>2. Lives as Papers</h4>
+                        <p>Standard heart icons are replaced with the 3 physical leave forms you carry. Getting caught burns a page to ash, tying survival directly to your objective.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>3. Inner Thoughts Cues</h4>
+                        <p>Short lines of inner monologue appear in world space when entering key rooms, pointing players toward tools like the flashlight without popup tutorials.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h4>4. Danger Tied to Progress</h4>
+                        <p>Completing each objective triggers the next enemy spawner tier and shuts off warm safe-room lights, making progress feel tense rather than safe.</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="zone-divider">
+                <span class="zone-tag">Technical Design // AI &amp; Save Architecture</span>
+                <h2 class="zone-heading">Technical Design &amp; Interactive Blueprints</h2>
+            </div>
+
+            <section id="technical-design" class="content-section">
+                <h2 class="block-title">02. Technical Design: AI, Triggers &amp; Save Architecture</h2>
+                <p class="copy-text">
+                    Rather than polling game state inside heavy <code>Event Tick</code> loops, <strong>Eclipse of Fear</strong> runs on event-driven communication. Conditional trigger volumes, objective points, milestone spawners, Blackboard AI, diegetic UMG widgets, and a decoupled <code>BPI_Save</code> interface fire only when player state changes:
+                </p>
+
+                <div class="infographic-card">
+                    <span class="infographic-label">System Flow // Event-Driven Gameplay, AI &amp; Save Pipeline</span>
+                    <svg viewBox="0 0 860 195" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="eof-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Box 1 -->
+                        <rect x="12" y="18" width="192" height="154" rx="10" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="108" y="40" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="9.5" font-weight="700">01 // WORLD TRIGGERS</text>
+                        <text x="108" y="61" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">Triggers &amp; Objectives</text>
+                        <text x="108" y="85" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">BP_TriggerBoxWithConditions</text>
+                        <text x="108" y="101" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">&amp; BP_ObjectivePoint gate</text>
+                        <text x="108" y="117" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">overlaps with DoOnce and fire</text>
+                        <text x="108" y="133" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">Event Dispatchers.</text>
+
+                        <line x1="204" y1="95" x2="226" y2="95" stroke="var(--accent)" stroke-width="2" marker-end="url(#eof-arrow)"/>
+
+                        <!-- Box 2 -->
+                        <rect x="232" y="18" width="192" height="154" rx="10" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-width="1.8"/>
+                        <text x="328" y="40" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="9.5" font-weight="700">02 // WAVE &amp; BOSS AI</text>
+                        <text x="328" y="61" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">Spawners &amp; Behavior Tree</text>
+                        <text x="328" y="85" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">Milestone spawners upgrade</text>
+                        <text x="328" y="101" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">Minion speed (300 to 400)</text>
+                        <text x="328" y="117" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">while BT_Boss_BT aborts</text>
+                        <text x="328" y="133" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">patrols on seeingPlayer.</text>
+
+                        <line x1="424" y1="95" x2="446" y2="95" stroke="var(--accent)" stroke-width="2" marker-end="url(#eof-arrow)"/>
+
+                        <!-- Box 3 -->
+                        <rect x="452" y="18" width="192" height="154" rx="10" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="548" y="40" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="9.5" font-weight="700">03 // PLAYER &amp; DIEGETIC UI</text>
+                        <text x="548" y="61" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">BP_Player &amp; WBP_HUD</text>
+                        <text x="548" y="85" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">Handles sprint stamina, gun</text>
+                        <text x="548" y="101" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">ammo, and swaps LifeIcon</text>
+                        <text x="548" y="117" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">textures to Life_burning on</text>
+                        <text x="548" y="133" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">zero health.</text>
+
+                        <line x1="644" y1="95" x2="666" y2="95" stroke="var(--accent)" stroke-width="2" marker-end="url(#eof-arrow)"/>
+
+                        <!-- Box 4 -->
+                        <rect x="672" y="18" width="176" height="154" rx="10" fill="var(--bg-subtle)" stroke="var(--border-light)" stroke-width="1.5"/>
+                        <text x="760" y="40" text-anchor="middle" fill="var(--accent)" font-family="sans-serif" font-size="9.5" font-weight="700">04 // PERSISTENCE</text>
+                        <text x="760" y="61" text-anchor="middle" fill="var(--text-main)" font-family="sans-serif" font-size="12" font-weight="700">BPI_Save &amp; Instance</text>
+                        <text x="760" y="85" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">BP_MyGameInstance writes</text>
+                        <text x="760" y="101" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">18 structs &amp; door/key flags</text>
+                        <text x="760" y="117" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">into BP_SaveGame across</text>
+                        <text x="760" y="133" text-anchor="middle" fill="var(--text-muted)" font-family="sans-serif" font-size="10">paper-life respawns.</text>
+                    </svg>
+                </div>
+
+                <!-- UE5 BEHAVIOR TREE, CLASS DEFAULTS & SAVE ARCHITECTURE -->
+                <h3 class="sub-block-title">Boss Behavior Tree, Wave Stat Tuning &amp; Save Architecture</h3>
+                <div class="comparison-grid">
+                    <div class="media-frame">
+                        <img src="assets/Horror/Tech/BT_Boss_BT.png" alt="BT_Boss_BT Behavior Tree and BD_Boss_AI Blackboard">
+                        <div class="media-caption"><strong>Boss Behavior Tree (<code>BT_Boss_BT</code>):</strong> <code>Blackboard Based Condition (aborts self)</code> decorators watch <code>seeingPlayer</code> so spotting the player immediately interrupts <code>SearchPlayer</code> (<code>BT_Task_RoamAround</code> + <code>Wait 3.00s</code>) for <code>ChasePlayer</code>.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/Tech/Save_Architecture.png" alt="BPI_Save Blueprint Interface and BP_SaveGame Structs">
+                        <div class="media-caption"><strong>Save Interface (<code>BPI_Save</code>):</strong> Decouples checkpoint persistence (<code>SaveGameData</code>, <code>LoadGameData</code>, <code>SendOutSave</code>) from level actors across paper-life respawns.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/Tech/CharacterMovement(BP_MinionAIWeak).png" alt="BP_MinionAIWeak CharacterMovement Details">
+                        <div class="media-caption"><strong>Wave 1 Defaults (<code>BP_MinionAIWeak</code>):</strong> <code>Max Walk Speed</code> set to <code>300.0 cm/s</code> and <code>Hearing Threshold</code> at <code>2158.55</code> for fair early-game pacing.</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/Horror/Tech/CharacterMovement(BP_MinionAIAfterHODKey).png" alt="BP_MinionAIAfterHODKey CharacterMovement Details">
+                        <div class="media-caption"><strong>Wave 3 Defaults (<code>BP_MinionAIAfterHODKey</code>):</strong> <code>Max Walk Speed</code> raised to <code>400.0 cm/s</code> (+33%) with <code>Hearing Threshold</code> tightened to <code>1400.0</code>.</div>
+                    </div>
+                </div>
+
+                <!-- COLLAPSIBLE INTERACTIVE BLUEPRINTUE ACCORDIONS -->
+                <h3 class="sub-block-title">Interactive Unreal Engine 5 Blueprints</h3>
+                <p class="copy-text">
+                    Expand any module below to inspect the live UE5 node graph, or open it fullscreen on BlueprintUE:
+                </p>
+
+                <!-- 1. BP_Boss_AI (Open by default) -->
+                <details class="bp-accordion" open>
+                    <summary>Interactive Graph: BP_Boss_AI (Perception &amp; Blackboard Sight Updates)</summary>
+                    <div class="bp-accordion-body">
+                        <div class="bp-toolbar">
+                            <p class="bp-hint">Drag to pan and scroll to zoom the live UE5 node graph:</p>
+                            <a href="https://blueprintue.com/blueprint/paj4gv94/" target="_blank" rel="noopener noreferrer" class="bp-ext-link">Open Fullscreen on BlueprintUE ↗</a>
+                        </div>
+                        <div class="bp-comment-strip">
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">01 // Sight Detection</span>
+                                <p><code>PawnSensing</code> fires <code>OnSeePawn</code> when <code>BP_Player</code> enters the forward vision cone.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">02 // Blackboard Sync</span>
+                                <p>Writes <code>seeingPlayer = true</code> into <code>BD_Boss_AI</code>, triggering the Behavior Tree self-abort decorator.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">03 // Lose-Sight Reset</span>
+                                <p>Retriggerable delay clears <code>seeingPlayer</code> after losing line of sight, returning the Boss to roaming.</p>
+                            </div>
+                        </div>
+                        <div class="bp-frame-wrap">
+                            <iframe src="https://blueprintue.com/render/paj4gv94/" title="BP_Boss_AI Blueprint" scrolling="no" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 2. 3AfterHODKeyMinionSpawner -->
+                <details class="bp-accordion">
+                    <summary>Interactive Graph: 3AfterHODKeyMinionSpawner (Milestone Wave Spawner)</summary>
+                    <div class="bp-accordion-body">
+                        <div class="bp-toolbar">
+                            <p class="bp-hint">Drag to pan and scroll to zoom the live UE5 node graph:</p>
+                            <a href="https://blueprintue.com/blueprint/n8xu9cjb/" target="_blank" rel="noopener noreferrer" class="bp-ext-link">Open Fullscreen on BlueprintUE ↗</a>
+                        </div>
+                        <div class="bp-comment-strip">
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">01 // Milestone Activation</span>
+                                <p>Listens for the HOD Key objective event before enabling Wave 3 spawn points across the academic block.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">02 // Tier Class Selection</span>
+                                <p>Spawns <code>BP_MinionAIAfterHODKey</code> actors configured with <code>400 cm/s</code> chase speed and tighter hearing.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">03 // Population Control</span>
+                                <p>Tracks active spawned instances and cleans up earlier weak-tier patrols to keep frame times steady.</p>
+                            </div>
+                        </div>
+                        <div class="bp-frame-wrap">
+                            <iframe src="https://blueprintue.com/render/n8xu9cjb/" title="3AfterHODKeyMinionSpawner Blueprint" scrolling="no" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 3. BP_TriggerBoxWithConditions -->
+                <details class="bp-accordion">
+                    <summary>Interactive Graph: BP_TriggerBoxWithConditions (Conditional Overlap &amp; Dispatcher)</summary>
+                    <div class="bp-accordion-body">
+                        <div class="bp-toolbar">
+                            <p class="bp-hint">Drag to pan and scroll to zoom the live UE5 node graph:</p>
+                            <a href="https://blueprintue.com/blueprint/xoe_036c/" target="_blank" rel="noopener noreferrer" class="bp-ext-link">Open Fullscreen on BlueprintUE ↗</a>
+                        </div>
+                        <div class="bp-comment-strip">
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">01 // Overlap &amp; Cast</span>
+                                <p><code>OnComponentBeginOverlap (Box)</code> filters out AI pawns by casting strictly to <code>BP_Player</code>.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">02 // Condition Gate</span>
+                                <p>Checks <code>TriggerBoxActive?</code> and prerequisite booleans before passing execution into a <code>DoOnce</code> node.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">03 // Event Dispatch</span>
+                                <p>Broadcasts <code>EVD_TriggerBoxHitWithCondition</code> so doors, lights, and spawners react without hard references.</p>
+                            </div>
+                        </div>
+                        <div class="bp-frame-wrap">
+                            <iframe src="https://blueprintue.com/render/xoe_036c/" title="BP_TriggerBoxWithConditions Blueprint" scrolling="no" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 4. BP_ObjectivePoint -->
+                <details class="bp-accordion">
+                    <summary>Interactive Graph: BP_ObjectivePoint (Objective State Machine &amp; UI Transition)</summary>
+                    <div class="bp-accordion-body">
+                        <div class="bp-toolbar">
+                            <p class="bp-hint">Drag to pan and scroll to zoom the live UE5 node graph:</p>
+                            <a href="https://blueprintue.com/blueprint/46dfxo0l/" target="_blank" rel="noopener noreferrer" class="bp-ext-link">Open Fullscreen on BlueprintUE ↗</a>
+                        </div>
+                        <div class="bp-comment-strip">
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">01 // Widget Setup</span>
+                                <p><code>Event BeginPlay</code> instantiates <code>WBP_ObjectivePoint</code> and binds the per-instance <code>ObjectiveName</code> text.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">02 // State Guard</span>
+                                <p>Verifies <code>ObjectivePointActive?</code> and <code>NOT ObjectiveInProgress?</code> before locking via <code>DoOnce</code>.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">03 // Completion</span>
+                                <p>Plays the objective transition animation, marks <code>ObjectiveCompleted? = true</code>, and advances to the next goal.</p>
+                            </div>
+                        </div>
+                        <div class="bp-frame-wrap">
+                            <iframe src="https://blueprintue.com/render/46dfxo0l/" title="BP_ObjectivePoint Blueprint" scrolling="no" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 5. BP_GuidingWithTutorial -->
+                <details class="bp-accordion">
+                    <summary>Interactive Graph: BP_GuidingWithTutorial ("Inner Thoughts" Diegetic Guidance)</summary>
+                    <div class="bp-accordion-body">
+                        <div class="bp-toolbar">
+                            <p class="bp-hint">Drag to pan and scroll to zoom the live UE5 node graph:</p>
+                            <a href="https://blueprintue.com/blueprint/rbip7dni/" target="_blank" rel="noopener noreferrer" class="bp-ext-link">Open Fullscreen on BlueprintUE ↗</a>
+                        </div>
+                        <div class="bp-comment-strip">
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">01 // Contextual Check</span>
+                                <p>Fires only when <code>GuidingWithTutorialActive?</code> is true and no conflicting objective prompt is on screen.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">02 // Timed Prompt</span>
+                                <p>Displays the room's inner thought text for <code>5.0s</code> without pausing gameplay or breaking immersion.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">03 // Auto-Deactivate</span>
+                                <p>Clears <code>GuidingWithTutorialActive?</code> after firing once so repeated backtracking never spams old hints.</p>
+                            </div>
+                        </div>
+                        <div class="bp-frame-wrap">
+                            <iframe src="https://blueprintue.com/render/rbip7dni/" title="BP_GuidingWithTutorial Blueprint" scrolling="no" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 6. WBP_HUD -->
+                <details class="bp-accordion">
+                    <summary>Interactive Graph: WBP_HUD (Diegetic "Lives as Papers" Burn Logic)</summary>
+                    <div class="bp-accordion-body">
+                        <div class="bp-toolbar">
+                            <p class="bp-hint">Drag to pan and scroll to zoom the live UE5 node graph:</p>
+                            <a href="https://blueprintue.com/blueprint/l64-npa3/" target="_blank" rel="noopener noreferrer" class="bp-ext-link">Open Fullscreen on BlueprintUE ↗</a>
+                        </div>
+                        <div class="bp-comment-strip">
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">01 // Gauge Binding</span>
+                                <p>Updates radial <code>Health_Slider</code>, <code>Stamina_Slider</code>, and red <code>DamageImage</code> vignette on enemy hits.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">02 // Paper Texture Swap</span>
+                                <p>When a life is lost, swaps the active slot (<code>LifeIcon_1</code> to <code>3</code>) from <code>Life</code> to <code>Life_burning</code>.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">03 // Respawn vs. Death</span>
+                                <p>Triggers checkpoint reload if forms remain, or transitions to <code>WBP_Death</code> when all 3 pages burn out.</p>
+                            </div>
+                        </div>
+                        <div class="bp-frame-wrap">
+                            <iframe src="https://blueprintue.com/render/l64-npa3/" title="WBP_HUD Blueprint" scrolling="no" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 7. BP_Player -->
+                <details class="bp-accordion">
+                    <summary>Interactive Graph: BP_Player (Sprint Stamina, Flashlight &amp; Pistol Loop)</summary>
+                    <div class="bp-accordion-body">
+                        <div class="bp-toolbar">
+                            <p class="bp-hint">Drag to pan and scroll to zoom the live UE5 node graph:</p>
+                            <a href="https://blueprintue.com/blueprint/y-swh0mm/" target="_blank" rel="noopener noreferrer" class="bp-ext-link">Open Fullscreen on BlueprintUE ↗</a>
+                        </div>
+                        <div class="bp-comment-strip">
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">01 // Sprint &amp; Stamina</span>
+                                <p>Manages sprint speed boosts, stamina drain timers, and recovery cooldowns so players cannot sprint endlessly.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">02 // Flashlight &amp; Gun</span>
+                                <p>Handles flashlight toggle, pistol firing traces, reload checks, and magazine/reserve ammo tracking.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">03 // Damage &amp; Pickups</span>
+                                <p>Processes incoming enemy attacks, desk pickups, and save-state restoration upon checkpoint respawn.</p>
+                            </div>
+                        </div>
+                        <div class="bp-frame-wrap">
+                            <iframe src="https://blueprintue.com/render/y-swh0mm/" title="BP_Player Blueprint" scrolling="no" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 8. BP_MyGameInstance -->
+                <details class="bp-accordion">
+                    <summary>Interactive Graph: BP_MyGameInstance (Persistent Save &amp; Checkpoint Manager)</summary>
+                    <div class="bp-accordion-body">
+                        <div class="bp-toolbar">
+                            <p class="bp-hint">Drag to pan and scroll to zoom the live UE5 node graph:</p>
+                            <a href="https://blueprintue.com/blueprint/30gnm57b/" target="_blank" rel="noopener noreferrer" class="bp-ext-link">Open Fullscreen on BlueprintUE ↗</a>
+                        </div>
+                        <div class="bp-comment-strip">
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">01 // Boot Validation</span>
+                                <p><code>Event Init</code> checks <code>Does Save Game Exist</code> for <code>GameSlotName</code> and loads or initializes <code>BP_SaveGame</code>.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">02 // Interface Write</span>
+                                <p>Implements <code>Event SaveGameData</code> from <code>BPI_Save</code> to write current wave and inventory states to slot.</p>
+                            </div>
+                            <div class="bp-comment-box">
+                                <span class="bp-comment-step">03 // Death Persistence</span>
+                                <p>Tracks <code>CurrentDeathCount</code> across level reloads so burned paper lives stay spent until a full run reset.</p>
+                            </div>
+                        </div>
+                        <div class="bp-frame-wrap">
+                            <iframe src="https://blueprintue.com/render/30gnm57b/" title="BP_MyGameInstance Blueprint" scrolling="no" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </details>
+            </section>
+
+            <!-- PREVIOUS / NEXT PROJECT PAGINATION -->
+            <div class="project-pagination">
+                <a href="jumprift-td.html" class="doc-pill">← Previous: JumpRift</a>
+                <a href="technical-design.html" class="btn-solid">All Technical Design Projects →</a>
+            </div>
+        </main>
+
+        <!-- RIGHT-SIDE FLOATING TABLE OF CONTENTS -->
+        <aside class="right-sidebar" aria-label="Page Contents">
+            <h2 class="toc-heading" title="Scroll to top">Contents</h2>
+            <ul class="toc-list">
+                <li class="toc-item"><a href="#overview" class="toc-link">01. Overview &amp; Pillars</a></li>
+                <li class="toc-item"><a href="#technical-design" class="toc-link">02. AI &amp; Save Architecture</a></li>
+            </ul>
+            <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 0.45rem;">
+                <a href="eof-gd.html" class="toc-link" style="color: var(--accent); font-weight: 700; border-left-color: var(--accent); background: var(--accent-soft);">Game Design View →</a>
+                <a href="technical-design.html" class="toc-link">← All Technical Design</a>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a href="mailto:gamesbykarunaket@gmail.com">Email</a>
+            <a href="https://www.linkedin.com/in/karunaket/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://karuna-ketan.itch.io/" target="_blank" rel="noopener noreferrer">itch.io</a>
+        </div>
+        <p class="footer-copy">© 2026 Karuna Ketan.</p>
+    </footer>
+
+    <!-- PDF VIEWER MODAL -->
+    <div id="viewer">
+        <div class="viewer-controls">
+            <button type="button" onclick="closePDF()">✕ Close Document</button>
+        </div>
+        <iframe id="pdfFrame" title="Document Viewer"></iframe>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const heroSlider = document.getElementById('heroSlider');
+            const heroSlides = document.querySelectorAll('.hero-slide');
+            const dotsContainer = document.getElementById('dotsContainer');
+            let currentHeroSlide = 0;
+            let heroSlideInterval;
+
+            if (heroSlides.length > 0 && dotsContainer) {
+                heroSlides.forEach((_, i) => {
+                    const dot = document.createElement('div');
+                    dot.classList.add('dot');
+                    if (i === 0) dot.classList.add('active-dot');
+                    dot.onclick = () => jumpToSlide(i);
+                    dotsContainer.appendChild(dot);
+                });
+
+                const heroDots = document.querySelectorAll('.dot');
+
+                function showHeroSlide(index) {
+                    heroSlides.forEach(s => s.classList.remove('active-slide'));
+                    heroDots.forEach(d => d.classList.remove('active-dot'));
+                    currentHeroSlide = index;
+                    if (currentHeroSlide >= heroSlides.length) currentHeroSlide = 0;
+                    if (currentHeroSlide < 0) currentHeroSlide = heroSlides.length - 1;
+                    heroSlides[currentHeroSlide].classList.add('active-slide');
+                    heroDots[currentHeroSlide].classList.add('active-dot');
+                }
+
+                function startAutoSlide() {
+                    clearInterval(heroSlideInterval);
+                    heroSlideInterval = setInterval(() => showHeroSlide(currentHeroSlide + 1), 5000);
+                }
+
+                window.moveSlideManual = function(step) {
+                    showHeroSlide(currentHeroSlide + step);
+                    startAutoSlide();
+                };
+
+                window.jumpToSlide = function(index) {
+                    showHeroSlide(index);
+                    startAutoSlide();
+                };
+
+                if (heroSlider) {
+                    heroSlider.addEventListener('mouseenter', () => clearInterval(heroSlideInterval));
+                    heroSlider.addEventListener('mouseleave', startAutoSlide);
+                }
+
+                startAutoSlide();
+            }
+        });
+
+        function openPDF(pdfSrc) {
+            document.getElementById('pdfFrame').src = pdfSrc;
+            document.getElementById('viewer').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePDF() {
+            document.getElementById('viewer').style.display = 'none';
+            document.getElementById('pdfFrame').src = '';
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>

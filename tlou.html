@@ -274,6 +274,81 @@
                 text-align: center;
             }
         }
+    
+        /* --- MOBILE / TABLET STICKY SECTION JUMP BAR --- */
+        .mobile-section-bar {
+            display: none;
+        }
+        @media (max-width: 1024px) {
+            .mobile-section-bar {
+                display: flex;
+                align-items: center;
+                gap: 0.45rem;
+                position: sticky;
+                top: 62px;
+                z-index: 900;
+                background: var(--bg-surface);
+                border: 1px solid var(--border-light);
+                border-radius: 10px;
+                padding: 0.55rem 0.75rem;
+                margin-bottom: 1.25rem;
+                box-shadow: var(--shadow-sm);
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .mobile-section-bar::-webkit-scrollbar {
+                display: none;
+            }
+            .mobile-section-bar .msb-label {
+                font-family: var(--font-display);
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.9px;
+                color: var(--text-muted);
+                flex-shrink: 0;
+                margin-right: 0.15rem;
+            }
+            .mobile-section-bar a {
+                font-family: var(--font-display);
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: var(--text-main);
+                background: var(--bg-page);
+                border: 1px solid var(--border-light);
+                border-radius: 999px;
+                padding: 0.32rem 0.72rem;
+                flex-shrink: 0;
+                white-space: nowrap;
+                transition: border-color 0.18s ease, color 0.18s ease;
+            }
+            .mobile-section-bar a:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+            .mobile-section-bar a.msb-accent {
+                background: var(--accent-soft);
+                border-color: var(--accent-border);
+                color: var(--accent);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .right-sidebar {
+                display: none !important;
+            }
+            body:has(.right-sidebar) .back-to-top-btn {
+                display: flex !important;
+            }
+        }
+
+        .video-embed iframe,
+        .bpue-embed iframe {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }
     </style>
 </head>
 <body id="top">
@@ -284,11 +359,11 @@
             <div class="nav-right">
                 <nav>
                     <ul class="nav-links" id="nav-links">
-                        <li><a href="index.html" class="active-nav">Projects</a></li>
-                        <li><a href="process.html">Process</a></li>
+                        <li><a href="game-design.html" class="active-nav">Game Design</a></li>
+                        <li><a href="technical-design.html">Technical Design</a></li>
                         <li><a href="documents.html">Documents</a></li>
                         <li><a href="about.html">About</a></li>
-                        <li><a href="resume.pdf" target="_blank" class="header-resume-btn">RESUME</a></li>
+                        <li><a href="resume.html" class="header-resume-btn">RESUME</a></li>
                     </ul>
                 </nav>
                 <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Mode" title="Switch Theme">🌙</button>
@@ -331,6 +406,17 @@
 
     <div class="case-layout">
         <main class="case-content">
+                        <nav class="mobile-section-bar" aria-label="Section shortcuts">
+                <span class="msb-label">Jump to:</span>
+                <a href="#overview">01. Overview &amp; Pillars</a>
+                <a href="#loops">02. Gameplay Loops</a>
+                <a href="#scarcity">03. Resource Scarcity</a>
+                <a href="#level-design">04. Level Design</a>
+                <a href="#weapons-tension">05. Weapons &amp; Tension</a>
+                <a href="#lessons">06. Lessons Applied</a>
+                <a href="#publication">07. Full Publication</a>
+                <a href="resume.html" class="msb-accent">Resume ↗</a>
+            </nav>
             <div class="case-header-block">
                 <span class="section-label">Game Deconstruction // Published Systems Analysis</span>
                 <h1 class="case-title">The Last of Us: Part I</h1>
@@ -448,7 +534,7 @@
             <section id="level-design" class="content-section">
                 <h2 class="block-title">04. Level Design: Guiding Through Space &amp; Pacing Pockets</h2>
                 <p class="copy-text">
-                    Naughty Dog pairs architectural leading lines with deliberate <strong>Pacing Pockets</strong>—alternating high-adrenaline combat zones with calm traversal and scavenging spaces so players never suffer tension fatigue:
+                    Naughty Dog pairs architectural leading lines with deliberate <strong>Pacing Pockets</strong>, alternating high-adrenaline combat zones with calm traversal and scavenging spaces so players never suffer tension fatigue:
                 </p>
 
                 <div class="comparison-grid">
@@ -551,8 +637,8 @@
 
             <!-- PREVIOUS / NEXT PROJECT PAGINATION -->
             <div class="project-pagination">
-                <a href="eof.html" class="doc-pill">← Previous: Eclipse of Fear</a>
-                <a href="index.html" class="btn-solid">Back to All Projects →</a>
+                <a href="jumprift-gd.html" class="doc-pill">← Previous: JumpRift: 3D Platformer</a>
+                <a href="game-design.html" class="btn-solid">All Game Design Projects →</a>
             </div>
         </main>
 

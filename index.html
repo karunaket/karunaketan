@@ -3,510 +3,303 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Karuna Ketan - Game Designer & Technical Game Designer specializing in Player Psychology, Systems Design, Level Design, and Game Economy.">
+    <meta name="description" content="Karuna Ketan - Game Designer & Technical Game Designer. Pick a side: Game Design or Technical Design.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Karuna Ketan | Game Designer & Technical Game Designer">
-    <meta property="og:description" content="Game & Technical Designer specializing in combat systems, AI Behavior Trees, game economy, and level pacing in Unreal Engine 5.">
+    <meta property="og:description" content="Game Design (systems, economy, level flow) and Technical Design (UE5 Blueprints, Behavior Tree AI, combat) projects.">
     <meta property="og:image" content="assets/profile.jpeg">
     <title>Karuna Ketan | Game Designer &amp; Technical Game Designer</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D45B3E'/%3E%3Cpath d='M21 24h22a9 9 0 0 1 8.8 10.9l-2.1 9.5a5.5 5.5 0 0 1-9.4 2.6L36 42.5h-8l-4.3 4.5a5.5 5.5 0 0 1-9.4-2.6l-2.1-9.5A9 9 0 0 1 21 24z' fill='%23FAF9F5'/%3E%3Crect x='20' y='30' width='2.5' height='7' rx='1' fill='%23D45B3E'/%3E%3Crect x='17.75' y='32.25' width='7' height='2.5' rx='1' fill='%23D45B3E'/%3E%3Ccircle cx='42' cy='31.5' r='1.7' fill='%23D45B3E'/%3E%3Ccircle cx='45.5' cy='35' r='1.7' fill='%23D45B3E'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
     <style>
-        /* --- STICKY HEADER & FILTER BAR SUPPORT --- */
         html, body, main {
             overflow-x: clip !important;
         }
 
-        .minimal-header {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-
-        /* --- ABOUT ME HERO --- */
-        .hero-about {
-            max-width: 1220px;
-            margin: 3.5rem auto 2.5rem auto;
-            padding: 0 2rem;
-            display: grid;
-            grid-template-columns: 1.45fr 0.55fr;
-            gap: 3.5rem;
-            align-items: center;
-        }
-
-        .hero-title {
-            font-family: var(--font-display);
-            font-size: clamp(2.15rem, 4.5vw, 3.2rem);
-            font-weight: 700;
-            line-height: 1.08;
-            letter-spacing: -0.6px;
-            margin: 0.25rem 0 1.15rem 0;
-            color: var(--text-main);
-        }
-
-        .hero-bio {
-            font-size: 1.02rem;
-            color: var(--text-muted);
-            line-height: 1.78;
-            margin: 0 0 1rem 0;
-        }
-
-        .hero-bio strong {
-            color: var(--text-main);
-        }
-
-        .hero-specialty {
-            font-size: 0.96rem;
-            color: var(--text-main);
-            margin: 0 0 1.8rem 0;
-            padding-left: 0.95rem;
-            border-left: 3px solid var(--accent);
-            line-height: 1.65;
-        }
-
-        .hero-specialty span {
-            color: var(--accent);
-            font-weight: 600;
-        }
-
-        .hero-links {
+        body {
+            min-height: 100vh;
             display: flex;
-            flex-wrap: wrap;
-            gap: 0.85rem;
-            align-items: center;
+            flex-direction: column;
         }
 
-        .social-pill {
-            font-family: var(--font-display);
-            font-size: 0.88rem;
-            font-weight: 600;
-            color: var(--text-main);
-            padding: 0.7rem 1.35rem;
-            border: 1px solid var(--border-light);
-            background: var(--bg-surface);
-            border-radius: 50px;
-            transition: all 0.2s ease;
-            display: inline-flex;
-            align-items: center;
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
             justify-content: center;
         }
 
-        .social-pill:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        .hero-photo-wrap {
-            justify-self: center;
-            width: 265px;
-            height: 265px;
-            border-radius: 50%;
-            overflow: hidden;
-            border: 4px solid var(--bg-surface);
-            box-shadow: var(--shadow-md);
-        }
-
-        .hero-photo-wrap img {
+        .gateway-wrap {
+            max-width: 1220px;
             width: 100%;
-            height: 100%;
-            object-fit: cover;
+            margin: 0 auto;
+            padding: 1.75rem 2rem 2.25rem 2rem;
         }
 
-        /* --- STICKY FILTER & QUICK JUMP BAR --- */
-        .control-bar-wrap {
-            position: sticky;
-            top: var(--header-h, 67px);
-            z-index: 900;
-            max-width: 1220px;
-            margin: 0 auto 2.2rem auto;
-            padding: 0.65rem 2rem;
-            background: var(--bg-page);
-            transition: background-color 0.25s ease;
+        .gateway-header {
+            text-align: center;
+            max-width: 640px;
+            margin: 0 auto 1.5rem auto;
         }
 
-        .control-bar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.85rem;
-            padding: 0.75rem 1.2rem;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .filter-group,
-        .jump-group {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.45rem;
-        }
-
-        .bar-label {
+        .gateway-title {
             font-family: var(--font-display);
-            font-size: 0.75rem;
+            font-size: clamp(1.85rem, 3.6vw, 2.55rem);
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-muted);
-            margin-right: 0.3rem;
-        }
-
-        .filter-btn {
-            font-family: var(--font-display);
-            font-size: 0.83rem;
-            font-weight: 600;
-            padding: 0.4rem 1rem;
-            border-radius: 50px;
-            background: var(--bg-page);
-            border: 1px solid var(--border-light);
+            line-height: 1.1;
+            letter-spacing: -0.5px;
+            margin: 0.25rem 0 0.45rem 0;
             color: var(--text-main);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            position: relative;
-            z-index: 2;
         }
 
-        .filter-btn:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        .filter-btn.active-filter {
-            background: var(--accent);
-            color: #FFFFFF;
-            border-color: var(--accent);
-        }
-
-        .jump-link {
-            font-size: 0.83rem;
-            font-weight: 600;
+        .gateway-subtitle {
+            font-size: 0.98rem;
             color: var(--text-muted);
-            padding: 0.35rem 0.65rem;
-            border-radius: 6px;
-            transition: color 0.2s ease;
+            margin: 0;
+            line-height: 1.55;
         }
 
-        .jump-link:hover {
-            color: var(--accent);
-        }
-
-        /* --- PROJECT LIST --- */
-        .projects-wrapper {
-            max-width: 1220px;
-            margin: 0 auto 5.5rem auto;
-            padding: 0 2rem;
-        }
-
-        .category-divider {
-            font-family: var(--font-display);
-            font-size: 1.35rem;
-            font-weight: 700;
-            color: var(--text-main);
-            margin: 2.6rem 0 1.4rem 0;
-            padding-bottom: 0.55rem;
-            border-bottom: 1px solid var(--border-light);
-            scroll-margin-top: calc(var(--header-h, 67px) + 78px);
-        }
-
-        .category-divider.is-filtered-out,
-        .project-card.is-filtered-out {
-            display: none !important;
-        }
-
-        .project-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-light);
-            border-radius: 14px;
-            overflow: hidden;
+        /* --- 2-DOOR 2x2 GIF COLLAGE GRID --- */
+        .portal-grid {
             display: grid;
-            grid-template-columns: 0.95fr 1.05fr;
-            align-items: center;
-            margin-bottom: 1.85rem;
-            box-shadow: var(--shadow-sm);
-            transition: all 0.22s ease;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            align-items: stretch;
         }
 
-        .project-card:hover {
-            border-color: var(--accent);
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .project-thumb {
-            display: block;
-            padding: 1.25rem 0 1.25rem 1.25rem;
-            min-width: 0;
-        }
-
-        /* Continuous Auto-Sliding GIF Reel (No Arrows, No Dots) */
-        .thumb-reel {
+        .portal-door {
             position: relative;
+            display: block;
             width: 100%;
-            aspect-ratio: 16 / 9;
-            border-radius: 10px;
-            border: 1px solid var(--border-light);
+            aspect-ratio: 16 / 10;
+            border-radius: 16px;
             overflow: hidden;
+            border: 1.5px solid var(--border-light);
+            background: #0a0a0c;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+            text-decoration: none;
+        }
+
+        .portal-door:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.24);
+        }
+
+        .door-collage {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 2px;
             background: #0a0a0c;
         }
 
-        .thumb-slide {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            transition: opacity 0.65s ease-in-out;
-            z-index: 1;
+        .door-cell {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #111216;
         }
 
-        .thumb-slide.active-slide {
-            opacity: 1;
-            z-index: 2;
-        }
-
-        .thumb-slide img {
+        .door-cell img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
+            transition: transform 0.4s ease;
         }
 
-        .project-info {
-            padding: 2rem 2.3rem;
+        .portal-door:hover .door-cell img {
+            transform: scale(1.04);
+        }
+
+        .door-scrim {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(10, 10, 14, 0.62) 0%, rgba(10, 10, 14, 0.48) 100%);
+            transition: background 0.25s ease;
+            z-index: 2;
+        }
+
+        .portal-door:hover .door-scrim {
+            background: radial-gradient(circle at center, rgba(10, 10, 14, 0.45) 0%, rgba(10, 10, 14, 0.32) 100%);
+        }
+
+        .door-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            min-width: 0;
-        }
-
-        .project-header {
-            display: flex;
-            justify-content: space-between;
             align-items: center;
-            gap: 0.75rem;
-            flex-wrap: wrap;
+            justify-content: center;
+            text-align: center;
+            padding: 1.25rem;
         }
 
-        .project-name {
+        .door-title {
             font-family: var(--font-display);
-            font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+            font-size: clamp(1.95rem, 4vw, 3.15rem);
             font-weight: 700;
-            letter-spacing: -0.3px;
-            margin: 0.25rem 0 0.75rem 0;
-            line-height: 1.15;
-        }
-
-        .project-name a {
-            color: var(--text-main);
-            transition: color 0.2s ease;
-        }
-
-        .project-name a:hover {
-            color: var(--accent);
-        }
-
-        .meta-specs {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem 1.3rem;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            padding: 0.7rem 0;
-            border-top: 1px solid var(--border-light);
-            border-bottom: 1px solid var(--border-light);
-            margin-bottom: 0.95rem;
-        }
-
-        .meta-specs span strong {
-            color: var(--text-main);
-        }
-
-        .project-summary {
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            margin: 0 0 0.9rem 0;
-            line-height: 1.68;
-        }
-
-        .project-bullets {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 1.4rem 0;
-        }
-
-        .project-bullets li {
-            position: relative;
-            padding-left: 1.2rem;
-            font-size: 0.91rem;
-            color: var(--text-muted);
-            margin-bottom: 0.45rem;
-            line-height: 1.58;
-            overflow-wrap: break-word;
-        }
-
-        .project-bullets li::before {
-            content: '•';
-            position: absolute;
-            left: 0;
-            color: var(--accent);
-            font-weight: 700;
-        }
-
-        .project-cta-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.65rem;
-            align-items: center;
-        }
-
-        /* --- MY PROCESS --- */
-        .process-section {
-            max-width: 1220px;
-            margin: 0 auto 6rem auto;
-            padding: 0 2rem;
-            scroll-margin-top: calc(var(--header-h, 67px) + 78px);
-        }
-
-        .process-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1.2rem;
-            margin-top: 1.4rem;
-        }
-
-        .process-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            padding: 1.55rem;
-            box-shadow: var(--shadow-sm);
-            transition: border-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .process-card:hover {
-            border-color: var(--accent);
-            transform: translateY(-2px);
-        }
-
-        .process-icon {
-            font-size: 1.4rem;
-            margin-bottom: 0.55rem;
-            display: block;
-        }
-
-        .process-step-title {
-            font-family: var(--font-display);
-            font-size: 1.18rem;
-            font-weight: 700;
-            margin: 0 0 0.45rem 0;
-            color: var(--text-main);
-        }
-
-        .process-step-desc {
-            font-size: 0.89rem;
-            color: var(--text-muted);
+            line-height: 0.96;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
             margin: 0;
-            line-height: 1.6;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.88);
         }
 
-        @media (max-width: 1024px) {
-            .hero-about,
-            .project-card {
+        .door-title .door-accent {
+            display: block;
+            color: #F07D63;
+        }
+
+        .door-title .door-white {
+            display: block;
+            color: #FFFFFF;
+        }
+
+        .door-meta-pill {
+            margin-top: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.38rem 0.95rem;
+            border-radius: 999px;
+            background: rgba(16, 17, 20, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #F3F3F5;
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .portal-door:hover .door-meta-pill {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #FFFFFF;
+        }
+
+        /* --- BOTTOM SHORTCUTS BAR --- */
+        .gateway-bottom {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.9rem 1.5rem;
+        }
+
+        .featured-writing {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem 0.75rem;
+        }
+
+        .writing-label {
+            font-family: var(--font-display);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--text-muted);
+        }
+
+        .writing-link {
+            font-family: var(--font-display);
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--accent);
+            transition: opacity 0.2s ease;
+        }
+
+        .writing-link:hover {
+            text-decoration: underline;
+            opacity: 0.9;
+        }
+
+        .gateway-quick-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .gateway-quick-links a {
+            padding: 0.5rem 1rem;
+            font-size: 0.82rem;
+        }
+
+        .mobile-only-pill {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .portal-grid {
                 grid-template-columns: 1fr;
-            }
-            .hero-photo-wrap {
-                order: -1;
-                justify-self: center;
-                margin: 0 auto;
-                width: 195px;
-                height: 195px;
-            }
-            .project-thumb {
-                padding: 1.25rem 1.25rem 0 1.25rem;
-            }
-            .process-grid {
-                grid-template-columns: repeat(2, 1fr);
+                gap: 1.25rem;
             }
         }
 
         @media (max-width: 768px) {
-            /* Hide RESUME button inside the mobile hamburger drawer */
+            .mobile-only-pill {
+                display: inline-flex;
+            }
+
             .nav-links li:has(.header-resume-btn),
             .header-resume-btn {
                 display: none !important;
             }
 
-            .hero-about {
-                margin: 2.2rem auto 2rem auto;
-                gap: 1.75rem;
-                text-align: center;
-            }
-            .hero-specialty {
-                text-align: left;
-            }
-            .hero-links {
-                justify-content: center;
+            .gateway-wrap {
+                padding: 1.35rem 1.15rem 2rem 1.15rem;
             }
 
-            /* Keep filter & jump bar static on mobile so all pills render cleanly */
-            .control-bar-wrap {
-                position: static;
-                padding: 0 1.25rem;
-                margin-bottom: 1.75rem;
+            .gateway-header {
+                margin-bottom: 1.2rem;
             }
-            .control-bar {
-                padding: 0.8rem 0.95rem;
-                gap: 0.65rem;
+
+            .portal-door {
+                aspect-ratio: 16 / 11;
+                border-radius: 14px;
             }
-            .filter-group,
-            .jump-group {
-                width: 100%;
-                display: flex;
-                flex-wrap: wrap;
-                align-items: center;
-                gap: 0.4rem;
+
+            .door-title {
+                font-size: clamp(1.7rem, 6.5vw, 2.5rem);
             }
-            .category-divider,
-            .process-section {
-                scroll-margin-top: calc(var(--header-h, 60px) + 20px);
-            }
-            .hero-about,
-            .projects-wrapper,
-            .process-section {
-                padding: 0 1.25rem;
-            }
-            .project-thumb {
-                padding: 1rem 1rem 0 1rem;
-            }
-            .project-info {
-                padding: 1.35rem;
+
+            .door-meta-pill {
+                font-size: 0.73rem;
+                padding: 0.32rem 0.78rem;
             }
         }
 
         @media (max-width: 540px) {
-            .process-grid {
-                grid-template-columns: 1fr;
-            }
-            .hero-links,
-            .project-cta-row {
+            .gateway-bottom {
                 flex-direction: column;
                 align-items: stretch;
             }
-            .social-pill,
-            .hero-links .btn-solid,
-            .project-cta-row a {
-                width: 100%;
+
+            .gateway-quick-links {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.55rem;
+            }
+
+            .gateway-quick-links a {
                 justify-content: center;
-            }
-            .filter-btn {
-                font-size: 0.78rem;
-                padding: 0.36rem 0.82rem;
-            }
-            .jump-link {
-                font-size: 0.78rem;
-                padding: 0.3rem 0.55rem;
+                width: 100%;
+                min-height: 42px;
             }
         }
     </style>
@@ -519,8 +312,8 @@
             <div class="nav-right">
                 <nav>
                     <ul class="nav-links" id="nav-links">
-                        <li><a href="index.html" class="active-nav">Projects</a></li>
-                        <li><a href="process.html">Process</a></li>
+                        <li><a href="game-design.html">Game Design</a></li>
+                        <li><a href="technical-design.html">Technical Design</a></li>
                         <li><a href="documents.html">Documents</a></li>
                         <li><a href="about.html">About</a></li>
                         <li><a href="resume.html" class="header-resume-btn">RESUME</a></li>
@@ -537,295 +330,67 @@
     </header>
 
     <main>
-        <!-- ABOUT ME HERO -->
-        <section class="hero-about">
-            <div>
-                <span class="section-label">Game Designer &amp; Technical Game Designer</span>
-                <h1 class="hero-title">Hello, I'm Karuna Ketan.</h1>
-                <p class="hero-bio">
-                    From a studio co-op game to shipped mobile and PC releases, I turn rough notebook sketches into clear GDDs, balanced combat math, and playable prototypes. Blending <strong>Game Design</strong> and <strong>Technical Design</strong> with <strong>Player Psychology</strong>, I build tight gameplay loops, fair fights, and clean level layouts that create tense, rewarding player experiences.
+        <section class="gateway-wrap">
+            <div class="gateway-header">
+                <span class="section-label">Karuna Ketan &bull; Game &amp; Technical Designer</span>
+                <h1 class="gateway-title">Pick What You're Hiring For</h1>
+                <p class="gateway-subtitle">
+                    Two ways to browse my work: Game Design or Technical Design.
                 </p>
-                <p class="hero-specialty">
-                    Focused on <span>gameplay mechanics, combat &amp; enemy AI, game economy, and level design &amp; pacing</span>.
+                <p style="font-family: var(--font-display); font-size: 0.82rem; font-weight: 600; color: var(--text-main); margin: 0.6rem 0 0 0; opacity: 0.88;">
+                    Studio Experience (FatCatPlay) &bull; Shipped on Google Play &bull; Open to Full-Time Roles
                 </p>
-                <div class="hero-links">
-                    <a href="resume.html" target="_blank" rel="noopener" class="btn-solid">Game Design Resume ↗</a>
-                    <a href="resume.html?role=tech" target="_blank" rel="noopener" class="btn-solid">Technical Design Resume ↗</a>
-                    <a href="https://www.linkedin.com/in/karunaket/" target="_blank" rel="noopener" class="btn-outline">LinkedIn ↗</a>
-                    <a href="https://karuna-ketan.itch.io/" target="_blank" rel="noopener" class="btn-outline">Itch.io ↗</a>
-                </div>
             </div>
 
-            <div class="hero-photo-wrap">
-                <img src="assets/profile.jpeg" alt="Karuna Ketan">
+            <div class="portal-grid">
+                <!-- DOOR 1: GAME DESIGN -->
+                <a href="game-design.html" class="portal-door" aria-label="Open Game Design Projects">
+                    <div class="door-collage">
+                        <div class="door-cell"><img src="assets/fcp/GIF_Vids/hero_gameplay.gif" alt="AOA: Space Scrap Smugglers Gameplay"></div>
+                        <div class="door-cell"><img src="assets/RPG/GIF_Vids/Charm_UI.gif" alt="Shattered Charms Charm UI"></div>
+                        <div class="door-cell"><img src="assets/Horror/GIF_Vids/Paper_Lives_Burn.gif" alt="Eclipse of Fear Paper Lives"></div>
+                        <div class="door-cell"><img src="assets/JumpRift/GIF_Vids/checkpoints.gif" alt="JumpRift Checkpoints"></div>
+                    </div>
+                    <div class="door-scrim"></div>
+                    <div class="door-overlay">
+                        <h2 class="door-title">
+                            <span class="door-accent">GAME</span>
+                            <span class="door-white">DESIGN</span>
+                        </h2>
+                        <span class="door-meta-pill">Systems, Economy &amp; Levels →</span>
+                    </div>
+                </a>
+
+                <!-- DOOR 2: TECHNICAL DESIGN -->
+                <a href="technical-design.html" class="portal-door" aria-label="Open Technical Design Projects">
+                    <div class="door-collage">
+                        <div class="door-cell"><img src="assets/RPG/GIF_Vids/Combat_Loop.gif" alt="Shattered Charms Combat Loop"></div>
+                        <div class="door-cell"><img src="assets/RPG/GIF_Vids/Boss_AI.gif" alt="Shattered Charms Boss AI"></div>
+                        <div class="door-cell"><img src="assets/JumpRift/GIF_Vids/hero_gameplay.gif" alt="JumpRift 3D Platformer"></div>
+                        <div class="door-cell"><img src="assets/Horror/GIF_Vids/Boss_Eclipse_Chase.gif" alt="Eclipse of Fear Boss Chase"></div>
+                    </div>
+                    <div class="door-scrim"></div>
+                    <div class="door-overlay">
+                        <h2 class="door-title">
+                            <span class="door-accent">TECHNICAL</span>
+                            <span class="door-white">DESIGN</span>
+                        </h2>
+                        <span class="door-meta-pill">Systems Architecture, AI &amp; Tools →</span>
+                    </div>
+                </a>
             </div>
-        </section>
 
-        <!-- STICKY FILTER & SECTION JUMP -->
-        <div class="control-bar-wrap">
-            <div class="control-bar">
-                <div class="filter-group">
-                    <span class="bar-label">Filter:</span>
-                    <button type="button" class="filter-btn active-filter" data-filter="all">All Projects (5)</button>
-                    <button type="button" class="filter-btn" data-filter="game-design">Game Design</button>
-                    <button type="button" class="filter-btn" data-filter="tech-design">Technical Design</button>
+            <div class="gateway-bottom">
+                <div class="featured-writing">
+                    <span class="writing-label">Deconstruction:</span>
+                    <a href="tlou.html" class="writing-link">The Last of Us: Part I: Scarcity &amp; Pacing →</a>
                 </div>
-
-                <div class="jump-group">
-                    <span class="bar-label">Jump:</span>
-                    <a href="#professional" class="jump-link">Professional</a>
-                    <a href="#personal" class="jump-link">Personal</a>
-                    <a href="#deconstruction" class="jump-link">Deconstruction</a>
-                    <a href="#process" class="jump-link">My Process</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- PROJECTS: PROTOTYPES & DECONSTRUCTION -->
-        <section class="projects-wrapper">
-            <span class="section-label">Portfolio</span>
-            <h2 class="section-title">Projects: Prototypes &amp; Deconstruction</h2>
-
-            <!-- 1. PROFESSIONAL PROJECT -->
-            <h3 id="professional" class="category-divider" data-section="professional">Professional Project</h3>
-
-            <article class="project-card" data-category="game-design tech-design" data-section="professional">
-                <a href="tms.html" class="project-thumb" aria-label="View AOA: Space Scrap Smugglers">
-                    <div class="thumb-reel" data-interval="3400">
-                        <div class="thumb-slide active-slide"><img src="assets/fcp/GIF_Vids/hero_gameplay.gif" alt="AOA: Space Scrap Smugglers Gameplay"></div>
-                        <div class="thumb-slide"><img src="assets/fcp/GIF_Vids/coop_gravity_beam.gif" alt="AOA: Space Scrap Smugglers Co-Op Gravity Beam"></div>
-                    </div>
-                </a>
-                <div class="project-info">
-                    <div>
-                        <div class="project-header">
-                            <span class="section-label" style="margin: 0;">Studio Credit // FatCatPlay</span>
-                        </div>
-                        <h4 class="project-name"><a href="tms.html">AOA: Space Scrap Smugglers</a></h4>
-                        <div class="meta-specs">
-                            <span><strong>Genre:</strong> Co-Op Physics Space Mining</span>
-                            <span><strong>Role:</strong> Contract Game Designer</span>
-                            <span><strong>Team:</strong> 12+ (FatCatPlay)</span>
-                            <span><strong>Duration:</strong> 3 Months</span>
-                            <span><strong>Engine:</strong> Unreal Engine 5</span>
-                        </div>
-                        <p class="project-summary">
-                            A physics-driven co-op space mining game built with a 12+ person studio team. I designed mechanics that naturally push players to work together and wrote visual GDDs for engineering and art.
-                        </p>
-                        <ul class="project-bullets">
-                            <li>Designed the Gravity Beam weight rule so heavy salvage physically requires two players to haul together.</li>
-                            <li>Built textless onboarding inside a Hub-and-Spoke station using visual and audio cues instead of popups.</li>
-                            <li>Specified ship inertia physics, diegetic crosshair cues, and Smelter timer loops used daily by programmers.</li>
-                        </ul>
-                    </div>
-                    <div class="project-cta-row">
-                        <a href="tms.html" class="btn-solid">View Project →</a>
-                    </div>
-                </div>
-            </article>
-
-            <!-- PERSONAL PROJECTS -->
-            <h3 id="personal" class="category-divider" data-section="personal">Personal Projects</h3>
-
-            <!-- 2. SHATTERED CHARMS: THROUGH THE VEIL -->
-            <article class="project-card" data-category="game-design tech-design" data-section="personal">
-                <a href="scttv.html" class="project-thumb" aria-label="View Shattered Charms: Through The Veil">
-                    <div class="thumb-reel" data-interval="3400">
-                        <div class="thumb-slide active-slide"><img src="assets/RPG/GIF_Vids/Combat_Loop.gif" alt="Shattered Charms Combat Loop"></div>
-                        <div class="thumb-slide"><img src="assets/RPG/GIF_Vids/Boss_AI.gif" alt="Shattered Charms Veyla Boss AI"></div>
-                        <div class="thumb-slide"><img src="assets/RPG/GIF_Vids/Charm_UI.gif" alt="Shattered Charms Dual-Slot Charm Fusion"></div>
-                        <div class="thumb-slide"><img src="assets/RPG/GIF_Vids/Sword_Upgrade.gif" alt="Shattered Charms Sword Purification"></div>
-                        <div class="thumb-slide"><img src="assets/RPG/GIF_Vids/Level_Transition.gif" alt="Shattered Charms World Exploration"></div>
-                    </div>
-                </a>
-                <div class="project-info">
-                    <div>
-                        <div class="project-header">
-                            <span class="section-label" style="margin: 0;">Action RPG Prototype // itch.io</span>
-                        </div>
-                        <h4 class="project-name"><a href="scttv.html">Shattered Charms: Through The Veil</a></h4>
-                        <div class="meta-specs">
-                            <span><strong>Genre:</strong> Third-Person Action RPG</span>
-                            <span><strong>Role:</strong> Solo Game &amp; Technical Designer</span>
-                            <span><strong>Duration:</strong> 3 Months</span>
-                            <span><strong>Engine:</strong> Unreal Engine 5 (Blueprints)</span>
-                        </div>
-                        <p class="project-summary">
-                            A third-person Action RPG vertical slice built around a Dual-Slot Charm Fusion system, Jewel-gated weapon upgrades, and a multi-phase Behavior Tree boss fight.
-                        </p>
-                        <ul class="project-bullets">
-                            <li>Built a data-driven Charm system (<code>DT_CharmsSystem</code> + <code>BPC_PlayerCharmSystem</code>) with clean multiplier resets.</li>
-                            <li>Used Blueprint Interfaces (<code>BPI_Damage</code>, <code>BPI_Interact</code>) across combat, shrines, and chests with zero hard casts.</li>
-                            <li>Designed Veyla's Boss AI (<code>BT_Boss</code>) where interrupting her mid-heal locks her HP right where it stopped.</li>
-                        </ul>
-                    </div>
-                    <div class="project-cta-row">
-                        <a href="scttv.html" class="btn-solid">View Project →</a>
-                        <a href="https://karuna-ketan.itch.io/shattered-charms-through-the-veil" target="_blank" rel="noopener noreferrer" class="doc-pill">Play on itch.io ↗</a>
-                    </div>
-                </div>
-            </article>
-
-            <!-- 3. JUMPRIFT: 3D PLATFORMER -->
-            <article class="project-card" data-category="game-design tech-design" data-section="personal">
-                <a href="jumprift.html" class="project-thumb" aria-label="View JumpRift: 3D Platformer">
-                    <div class="thumb-reel" data-interval="3400">
-                        <div class="thumb-slide active-slide"><img src="assets/JumpRift/GIF_Vids/hero_gameplay.gif" alt="JumpRift Platforming Gameplay"></div>
-                        <div class="thumb-slide"><img src="assets/JumpRift/GIF_Vids/thorns_fail.gif" alt="JumpRift Obstacle Hazard Timing"></div>
-                        <div class="thumb-slide"><img src="assets/JumpRift/GIF_Vids/checkpoints.gif" alt="JumpRift Checkpoint Progression"></div>
-                    </div>
-                </a>
-                <div class="project-info">
-                    <div>
-                        <div class="project-header">
-                            <span class="section-label" style="margin: 0;">Android &amp; PC // 3D Platformer // itch.io</span>
-                            <span class="live-badge"><span class="live-dot"></span>Live on Google Play Store</span>
-                        </div>
-                        <h4 class="project-name"><a href="jumprift.html">JumpRift: 3D Platformer</a></h4>
-                        <div class="meta-specs">
-                            <span><strong>Genre:</strong> 3D Momentum Platformer</span>
-                            <span><strong>Role:</strong> Solo Game &amp; Technical Designer</span>
-                            <span><strong>Platform:</strong> Android (Google Play) &amp; PC (itch.io)</span>
-                            <span><strong>Engine:</strong> Unreal Engine 5 (Blueprints)</span>
-                        </div>
-                        <p class="project-summary">
-                            A momentum-based 3D platformer tuned through 4 playtest passes for touch controls and obstacle pacing, featuring Day &amp; Night modes and shipped live on Google Play.
-                        </p>
-                        <ul class="project-bullets">
-                            <li>Designed Night Mode with glowing high-contrast hazards to keep jumps readable on small phone screens.</li>
-                            <li>Built reusable moving platform actors and checkpoint achievement triggers in Unreal Engine 5.</li>
-                            <li>Packaged signed Android builds, ran Closed Alpha testing with 12 testers, and published the live release.</li>
-                        </ul>
-                    </div>
-                    <div class="project-cta-row">
-                        <a href="jumprift.html" class="btn-solid">View Project →</a>
-                        <a href="https://karuna-ketan.itch.io/jumprift" target="_blank" rel="noopener noreferrer" class="doc-pill">Play on itch.io ↗</a>
-                    </div>
-                </div>
-            </article>
-
-            <!-- 4. ECLIPSE OF FEAR -->
-            <article class="project-card" data-category="game-design tech-design" data-section="personal">
-                <a href="eof.html" class="project-thumb" aria-label="View Eclipse of Fear">
-                    <div class="thumb-reel" data-interval="3400">
-                        <div class="thumb-slide active-slide"><img src="assets/Horror/GIF_Vids/Game_Overview.gif" alt="Eclipse of Fear Campus Atmosphere"></div>
-                        <div class="thumb-slide"><img src="assets/Horror/GIF_Vids/Combat_Minion_Reaction.gif" alt="Eclipse of Fear Pistol Combat"></div>
-                        <div class="thumb-slide"><img src="assets/Horror/GIF_Vids/Paper_Lives_Burn.gif" alt="Eclipse of Fear Lives as Papers"></div>
-                        <div class="thumb-slide"><img src="assets/Horror/GIF_Vids/Boss_Eclipse_Chase.gif" alt="Eclipse of Fear Boss Chase"></div>
-                        <div class="thumb-slide"><img src="assets/Horror/GIF_Vids/Flashlight_Atmosphere.gif" alt="Eclipse of Fear Flashlight Exploration"></div>
-                        <div class="thumb-slide"><img src="assets/Horror/GIF_Vids/Inner_Thoughts_Mechanic.gif" alt="Eclipse of Fear Inner Thoughts"></div>
-                        <div class="thumb-slide"><img src="assets/Horror/GIF_Vids/Minions.gif" alt="Eclipse of Fear Minion Patrol"></div>
-                    </div>
-                </a>
-                <div class="project-info">
-                    <div>
-                        <div class="project-header">
-                            <span class="section-label" style="margin: 0;">Action-Adventure Horror Prototype // itch.io</span>
-                        </div>
-                        <h4 class="project-name"><a href="eof.html">Eclipse of Fear</a></h4>
-                        <div class="meta-specs">
-                            <span><strong>Genre:</strong> Survival Horror</span>
-                            <span><strong>Role:</strong> Game &amp; Technical Designer</span>
-                            <span><strong>Team:</strong> 2 Members</span>
-                            <span><strong>Duration:</strong> 1 Month</span>
-                            <span><strong>Engine:</strong> Unreal Engine 5 (Blueprints)</span>
-                        </div>
-                        <p class="project-summary">
-                            An action-adventure survival horror prototype built around psychological tension. Stripped away traditional health bars so players stay vulnerable and read enemy behavior directly.
-                        </p>
-                        <ul class="project-bullets">
-                            <li>Designed the diegetic "Lives as Papers" system where getting caught physically burns a quest page.</li>
-                            <li>Built "Inner Thoughts" audio/text cues and "Fear Lockdown" encounter pacing without UI clutter.</li>
-                            <li>Tuned enemy patrol and chase AI in Unreal Engine using Data Sheets for speed and detection balance.</li>
-                        </ul>
-                    </div>
-                    <div class="project-cta-row">
-                        <a href="eof.html" class="btn-solid">View Project →</a>
-                        <a href="https://karuna-ketan.itch.io/eclipse-of-fear" target="_blank" rel="noopener noreferrer" class="doc-pill">Play on itch.io ↗</a>
-                    </div>
-                </div>
-            </article>
-
-            <!-- GAME DECONSTRUCTION -->
-            <h3 id="deconstruction" class="category-divider" data-section="deconstruction">Game Deconstruction</h3>
-
-            <article class="project-card" data-category="game-design" data-section="deconstruction">
-                <a href="tlou.html" class="project-thumb" aria-label="View The Last of Us: Part I">
-                    <div class="thumb-reel" data-interval="3600">
-                        <div class="thumb-slide active-slide"><img src="assets/Game Deconstruction/TLOU.png" alt="The Last of Us Part I"></div>
-                        <div class="thumb-slide"><img src="assets/Game Deconstruction/Images/1.webp" alt="Resource Scarcity & Inventory Analysis" onerror="this.parentElement.remove()"></div>
-                        <div class="thumb-slide"><img src="assets/Game Deconstruction/Images/GameplayLoop.webp" alt="Micro, Meso & Macro Gameplay Loops" onerror="this.parentElement.remove()"></div>
-                        <div class="thumb-slide"><img src="assets/Game Deconstruction/Images/Tension.webp" alt="Layered Tension Architecture" onerror="this.parentElement.remove()"></div>
-                    </div>
-                </a>
-                <div class="project-info">
-                    <div>
-                        <div class="project-header">
-                            <span class="section-label" style="margin: 0;">Published Analysis // Medium</span>
-                        </div>
-                        <h4 class="project-name"><a href="tlou.html">The Last of Us: Part I</a></h4>
-                        <div class="meta-specs">
-                            <span><strong>Genre:</strong> Action-Adventure / Survival</span>
-                            <span><strong>Type:</strong> Game Deconstruction</span>
-                            <span><strong>Studio:</strong> Naughty Dog</span>
-                            <span><strong>Format:</strong> 3,000+ Word Breakdown &amp; Diagrams</span>
-                        </div>
-                        <p class="project-summary">
-                            A deep dive into how Naughty Dog uses resource scarcity, "Pacing Pockets", and environmental storytelling to guide players without relying on UI waypoints.
-                        </p>
-                    </div>
-                    <div class="project-cta-row">
-                        <a href="tlou.html" class="btn-solid">Read Deconstruction →</a>
-                    </div>
-                </div>
-            </article>
-        </section>
-
-        <!-- MY PROCESS -->
-        <section id="process" class="process-section">
-            <span class="section-label">Workflow</span>
-            <h2 class="section-title">My Process</h2>
-
-            <div class="process-grid">
-                <div class="process-card">
-                    <span class="process-icon">🔍</span>
-                    <h3 class="process-step-title">Research</h3>
-                    <p class="process-step-desc">Breaking down games to see what makes their core loops, combat feel, and pacing click.</p>
-                </div>
-                <div class="process-card">
-                    <span class="process-icon">📝</span>
-                    <h3 class="process-step-title">Brief</h3>
-                    <p class="process-step-desc">Setting clear Design Pillars early so every mechanic supports the core player fantasy.</p>
-                </div>
-                <div class="process-card">
-                    <span class="process-icon">💡</span>
-                    <h3 class="process-step-title">Ideation</h3>
-                    <p class="process-step-desc">Sketching maps and math on paper first to fail fast before touching the engine.</p>
-                </div>
-                <div class="process-card">
-                    <span class="process-icon">📖</span>
-                    <h3 class="process-step-title">Docs</h3>
-                    <p class="process-step-desc">Writing visual GDDs and state diagrams that programmers can actually build from.</p>
-                </div>
-                <div class="process-card">
-                    <span class="process-icon">⚙️</span>
-                    <h3 class="process-step-title">Prototype</h3>
-                    <p class="process-step-desc">Building playable systems in Unreal Engine 5 Blueprints to test feel right away.</p>
-                </div>
-                <div class="process-card">
-                    <span class="process-icon">🎮</span>
-                    <h3 class="process-step-title">Testing</h3>
-                    <p class="process-step-desc">Watching players break things in playtests and tuning curves based on real behavior.</p>
-                </div>
-                <div class="process-card">
-                    <span class="process-icon">🚀</span>
-                    <h3 class="process-step-title">Release</h3>
-                    <p class="process-step-desc">Packaging builds, fixing performance bottlenecks, and making the first 5 minutes smooth.</p>
-                </div>
-                <div class="process-card">
-                    <span class="process-icon">📊</span>
-                    <h3 class="process-step-title">Analysis</h3>
-                    <p class="process-step-desc">Reviewing playtest feedback and writing post-mortems on what worked and what broke.</p>
+                <div class="gateway-quick-links">
+                    <a href="about.html" class="btn-outline">About Me</a>
+                    <a href="documents.html" class="doc-pill">Design Documents</a>
+                    <a href="resume.html" class="doc-pill mobile-only-pill">Resume ↗</a>
+                    <a href="https://www.linkedin.com/in/karunaket/" target="_blank" rel="noopener noreferrer" class="doc-pill">LinkedIn ↗</a>
+                    <a href="https://karuna-ketan.itch.io/" target="_blank" rel="noopener noreferrer" class="doc-pill">Itch.io ↗</a>
                 </div>
             </div>
         </section>
@@ -841,75 +406,5 @@
     </footer>
 
     <script src="script.js"></script>
-    <script>
-        (function () {
-            const header = document.querySelector('.minimal-header');
-            if (header) {
-                const syncHeaderOffset = () => {
-                    document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
-                };
-                syncHeaderOffset();
-                window.addEventListener('resize', syncHeaderOffset);
-            }
-
-            function applyRoleMode() {
-                const role = new URLSearchParams(window.location.search).get('role');
-                if (!role) return;
-
-                const label = document.querySelector('.hero-about .section-label');
-                const bio = document.querySelector('.hero-bio');
-                const specialty = document.querySelector('.hero-specialty');
-                const links = document.querySelector('.hero-links');
-
-                if (role === 'design') {
-                    if (label) label.textContent = 'Game Designer - Systems, Economy & Level Design';
-                    if (bio) {
-                        bio.innerHTML = 'From a studio co-op game to shipped mobile and PC releases, I turn rough notebook sketches into clear GDDs, balanced Excel progression models, and playable graybox levels. Blending <strong>Systems Design</strong>, <strong>Game Economy</strong>, and <strong>Player Psychology</strong>, I build tight gameplay loops, fair risk-reward choices, and clear spatial layouts.';
-                    }
-                    if (specialty) {
-                        specialty.innerHTML = 'Focused on <span>gameplay systems, economy balancing, level blockouts &amp; pacing, and diegetic onboarding</span>.';
-                    }
-                    if (links) {
-                        links.innerHTML = `
-                            <a href="resume.html" target="_blank" rel="noopener" class="btn-solid">Game Design Resume ↗</a>
-                            <a href="https://www.linkedin.com/in/karunaket/" target="_blank" rel="noopener" class="btn-outline">LinkedIn ↗</a>
-                            <a href="https://karuna-ketan.itch.io/" target="_blank" rel="noopener" class="btn-outline">Itch.io ↗</a>
-                        `;
-                    }
-                    setTimeout(() => {
-                        const gdBtn = document.querySelector('.filter-btn[data-filter="game-design"]');
-                        if (gdBtn) gdBtn.click();
-                    }, 50);
-                }
-
-                if (role === 'tech') {
-                    if (label) label.textContent = 'Technical Game Designer - Systems, Combat & AI Design';
-                    if (bio) {
-                        bio.innerHTML = 'With a Computer Science Engineering background and studio experience in Unreal Engine 5, I turn gameplay concepts into modular Blueprint systems, Data Table tuning sheets, and responsive combat prototypes. Combining <strong>Systems Architecture</strong> with <strong>Combat &amp; AI Design</strong>, I build decoupled mechanics and enemy behaviors that stay fast to tune during playtests.';
-                    }
-                    if (specialty) {
-                        specialty.innerHTML = 'Focused on <span>Unreal Engine 5 Blueprints, Behavior Tree AI, combat hit windows, and data-driven systems</span>.';
-                    }
-                    if (links) {
-                        links.innerHTML = `
-                            <a href="resume.html?role=tech" target="_blank" rel="noopener" class="btn-solid">Technical Design Resume ↗</a>
-                            <a href="https://www.linkedin.com/in/karunaket/" target="_blank" rel="noopener" class="btn-outline">LinkedIn ↗</a>
-                            <a href="https://karuna-ketan.itch.io/" target="_blank" rel="noopener" class="btn-outline">Itch.io ↗</a>
-                        `;
-                    }
-                    setTimeout(() => {
-                        const tdBtn = document.querySelector('.filter-btn[data-filter="tech-design"]');
-                        if (tdBtn) tdBtn.click();
-                    }, 50);
-                }
-            }
-
-            if (document.readyState === 'loading') {
-                window.addEventListener('DOMContentLoaded', applyRoleMode);
-            } else {
-                applyRoleMode();
-            }
-        })();
-    </script>
 </body>
 </html>

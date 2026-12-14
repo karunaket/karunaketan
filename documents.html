@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Game Design Documents, Level Design Documents, and Balancing Sheets by Karuna Ketan.">
     <title>Documents | Karuna Ketan</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D45B3E'/%3E%3Cpath d='M21 24h22a9 9 0 0 1 8.8 10.9l-2.1 9.5a5.5 5.5 0 0 1-9.4 2.6L36 42.5h-8l-4.3 4.5a5.5 5.5 0 0 1-9.4-2.6l-2.1-9.5A9 9 0 0 1 21 24z' fill='%23FAF9F5'/%3E%3Crect x='20' y='30' width='2.5' height='7' rx='1' fill='%23D45B3E'/%3E%3Crect x='17.75' y='32.25' width='7' height='2.5' rx='1' fill='%23D45B3E'/%3E%3Ccircle cx='42' cy='31.5' r='1.7' fill='%23D45B3E'/%3E%3Ccircle cx='45.5' cy='35' r='1.7' fill='%23D45B3E'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
     <style>
         .docs-intro {
@@ -206,6 +207,73 @@
             border: none;
         }
 
+        .docs-quick-bar-wrap {
+            position: sticky;
+            top: 62px;
+            z-index: 900;
+            max-width: 1220px;
+            margin: 0 auto 1.75rem auto;
+            padding: 0.35rem 2rem;
+            background: var(--bg-page);
+        }
+        .docs-quick-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem 1rem;
+            padding: 0.6rem 0.95rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .docs-quick-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .docs-quick-group {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-shrink: 0;
+        }
+        .docs-quick-label {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .docs-quick-pill {
+            font-family: var(--font-display);
+            font-size: 0.79rem;
+            font-weight: 600;
+            color: var(--text-main);
+            background: var(--bg-page);
+            border: 1px solid var(--border-light);
+            border-radius: 999px;
+            padding: 0.34rem 0.78rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: border-color 0.18s ease, color 0.18s ease;
+        }
+        .docs-quick-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .docs-quick-pill.accent-pill {
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+            color: var(--accent);
+        }
+        .category-header {
+            scroll-margin-top: 130px;
+        }
+
         @media (max-width: 960px) {
             .docs-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -214,7 +282,8 @@
 
         @media (max-width: 640px) {
             .docs-intro,
-            .docs-wrapper {
+            .docs-wrapper,
+            .docs-quick-bar-wrap {
                 padding: 0 1.25rem;
             }
 
@@ -232,11 +301,11 @@
             <div class="nav-right">
                 <nav>
                     <ul class="nav-links" id="nav-links">
-                        <li><a href="index.html">Projects</a></li>
-                        <li><a href="process.html">Process</a></li>
+                        <li><a href="game-design.html">Game Design</a></li>
+                        <li><a href="technical-design.html">Technical Design</a></li>
                         <li><a href="documents.html" class="active-nav">Documents</a></li>
                         <li><a href="about.html">About</a></li>
-                        <li><a href="resume.html" target="_blank" class="header-resume-btn">RESUME</a></li>
+                        <li><a href="resume.html" class="header-resume-btn">RESUME</a></li>
                     </ul>
                 </nav>
                 <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark Mode" title="Switch Theme">🌙</button>
@@ -258,12 +327,28 @@
             </p>
         </section>
 
+        <div class="docs-quick-bar-wrap">
+            <nav class="docs-quick-bar" aria-label="Document shortcuts">
+                <div class="docs-quick-group">
+                    <span class="docs-quick-label">Jump to:</span>
+                    <a href="#doc-scttv" class="docs-quick-pill">Shattered Charms</a>
+                    <a href="#doc-eof" class="docs-quick-pill">Eclipse of Fear</a>
+                    <a href="#doc-jumprift" class="docs-quick-pill">JumpRift</a>
+                </div>
+                <div class="docs-quick-group">
+                    <a href="game-design.html" class="docs-quick-pill accent-pill">Game Design →</a>
+                    <a href="technical-design.html" class="docs-quick-pill accent-pill">Technical Design →</a>
+                    <a href="resume.html" class="docs-quick-pill">Resume ↗</a>
+                </div>
+            </nav>
+        </div>
+
         <section class="docs-wrapper">
 
             <!-- SHATTERED CHARMS -->
-            <div class="category-header">
+            <div id="doc-scttv" class="category-header">
                 <h2 class="category-divider">Shattered Charms: Through The Veil (Action RPG)</h2>
-                <a href="scttv.html" class="category-link">View Project →</a>
+                <a href="scttv-gd.html" class="category-link">View Project →</a>
             </div>
             <div class="docs-grid">
                 <article class="doc-card" onclick="openPDF('assets/RPG/SCTTV_GDD.pdf')">
@@ -310,9 +395,9 @@
             </div>
 
             <!-- ECLIPSE OF FEAR -->
-            <div class="category-header">
+            <div id="doc-eof" class="category-header">
                 <h2 class="category-divider">Eclipse of Fear (Survival Horror)</h2>
-                <a href="eof.html" class="category-link">View Project →</a>
+                <a href="eof-gd.html" class="category-link">View Project →</a>
             </div>
             <div class="docs-grid">
                 <article class="doc-card" onclick="openPDF('assets/Horror/EOF_GDD.pdf')">
@@ -359,9 +444,9 @@
             </div>
 
             <!-- JUMPRIFT -->
-            <div class="category-header">
+            <div id="doc-jumprift" class="category-header">
                 <h2 class="category-divider">JumpRift: 3D Platformer (Android &amp; PC)</h2>
-                <a href="jumprift.html" class="category-link">View Project →</a>
+                <a href="jumprift-gd.html" class="category-link">View Project →</a>
             </div>
             <div class="docs-grid">
                 <article class="doc-card" onclick="openPDF('assets/JumpRift/JumpRift_GDD.pdf')">
