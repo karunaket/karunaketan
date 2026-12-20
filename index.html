@@ -305,6 +305,12 @@
                 width: 100%;
                 min-height: 42px;
             }
+
+            .gateway-quick-links a:last-child:nth-child(odd) {
+                grid-column: 1 / -1;
+                max-width: calc(50% - 0.275rem);
+                justify-self: center;
+            }
         }
     </style>
 </head>
@@ -337,9 +343,9 @@
         <section class="gateway-wrap">
             <div class="gateway-header">
                 <span class="section-label">Karuna Ketan &bull; Game &amp; Technical Designer</span>
-                <h1 class="gateway-title">Pick What You're Hiring For</h1>
+                <h1 class="gateway-title">Explore My Work</h1>
                 <p class="gateway-subtitle">
-                    Two ways to browse my work: Game Design or Technical Design.
+                    Browse my projects by Game Design or Technical Design.
                 </p>
                 <p style="font-family: var(--font-display); font-size: 0.82rem; font-weight: 600; color: var(--text-main); margin: 0.6rem 0 0 0; opacity: 0.88;">
                     Studio Experience (FatCatPlay) &bull; Shipped on Google Play &bull; Open to Full-Time Roles
