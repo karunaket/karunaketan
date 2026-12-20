@@ -18,10 +18,14 @@
             z-index: 1000;
         }
 
+        .header-content {
+            max-width: 1380px;
+        }
+
         /* --- COMPACT ROLE BANNER --- */
         .role-banner-wrap {
-            max-width: 1220px;
-            margin: 1.75rem auto 1rem auto;
+            max-width: 1380px;
+            margin: 1.5rem auto 0.9rem auto;
             padding: 0 2rem;
         }
 
@@ -69,8 +73,8 @@
             position: sticky;
             top: var(--header-h, 67px);
             z-index: 900;
-            max-width: 1220px;
-            margin: 0 auto 1.75rem auto;
+            max-width: 1380px;
+            margin: 0 auto 1.5rem auto;
             padding: 0.45rem 2rem;
             background: var(--bg-page);
             transition: background-color 0.25s ease;
@@ -160,11 +164,11 @@
 
         /* --- PROJECTS + SIDEBAR LAYOUT --- */
         .projects-layout {
-            max-width: 1220px;
+            max-width: 1380px;
             margin: 0 auto 5rem auto;
             padding: 0 2rem;
             display: flex;
-            gap: 2.25rem;
+            gap: 2rem;
             align-items: flex-start;
         }
 
@@ -184,8 +188,8 @@
             border-radius: 14px;
             overflow: hidden;
             display: grid;
-            grid-template-columns: 0.92fr 1.08fr;
-            align-items: center;
+            grid-template-columns: 1.05fr 1fr;
+            align-items: stretch;
             box-shadow: var(--shadow-sm);
             transition: all 0.22s ease;
         }
@@ -197,15 +201,17 @@
         }
 
         .project-thumb {
-            display: block;
-            padding: 1.15rem 0 1.15rem 1.15rem;
+            display: flex;
+            padding: 0.9rem 0 0.9rem 0.9rem;
             min-width: 0;
+            height: 100%;
         }
 
         .thumb-reel {
             position: relative;
             width: 100%;
-            aspect-ratio: 16 / 9;
+            height: 100%;
+            min-height: 290px;
             border-radius: 10px;
             border: 1px solid var(--border-light);
             overflow: hidden;
@@ -430,7 +436,14 @@
                 grid-template-columns: 1fr;
             }
             .project-thumb {
+                display: block;
+                height: auto;
                 padding: 1.15rem 1.15rem 0 1.15rem;
+            }
+            .thumb-reel {
+                height: auto;
+                min-height: 0;
+                aspect-ratio: 16 / 9;
             }
         }
 
