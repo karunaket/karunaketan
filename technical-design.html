@@ -50,15 +50,30 @@
 
         .role-banner-title {
             font-family: var(--font-display);
-            font-size: clamp(1.1rem, 2vw, 1.38rem);
+            font-size: clamp(1.45rem, 2.6vw, 1.9rem);
             font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
             color: var(--text-main);
-            margin: 0;
-            line-height: 1.35;
+            margin: 0 0 0.55rem 0;
+            line-height: 1.15;
         }
 
-        .role-banner-title span {
-            color: var(--accent);
+        .role-skill-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .role-skill-pill {
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.28rem 0.78rem;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            color: var(--text-main);
         }
 
         .role-banner-actions {
@@ -580,13 +595,13 @@
         <section class="role-banner-wrap">
             <div class="role-banner">
                 <div class="role-banner-text">
-                    <span class="section-label" style="margin-bottom: 0.2rem;">Technical Design Projects &bull; Systems Architecture, AI &amp; Tools</span>
-                    <h1 class="role-banner-title">
-                        <span>Technical Game Designer</span>: Gameplay Architecture, Behavior Tree AI, Combat &amp; Data-Driven Systems
-                    </h1>
-                    <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0.35rem 0 0 0;">
-                        Shipped Mobile Release (Google Play) &bull; Modular Data-Driven Systems &bull; Open to Technical Design Roles
-                    </p>
+                    <h1 class="role-banner-title">TECHNICAL GAME DESIGNER</h1>
+                    <div class="role-skill-pills">
+                        <span class="role-skill-pill">Gameplay Architecture</span>
+                        <span class="role-skill-pill">Behavior Tree AI</span>
+                        <span class="role-skill-pill">Combat Systems</span>
+                        <span class="role-skill-pill">Data-Driven Tools</span>
+                    </div>
                 </div>
                 <div class="role-banner-actions">
                     <a href="resume.html?role=tech" target="_blank" rel="noopener" class="btn-solid">Technical Design Resume ↗</a>
